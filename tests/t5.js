@@ -1,0 +1,10 @@
+const { chromium } = require('playwright');
+(async () => { const b = await chromium.launch(); const p = await b.newPage({ viewport:{ width:1280, height:900 } }); const errs = [];
+  p.on('pageerror', e => errs.push(e.message)); await p.addInitScript(() => { window.__RO__ = 1; });
+  await p.goto('file://'+__dirname+'/out/today.html#actions'); await p.waitForTimeout(700);
+  await p.click('.alist .ac .ac-r >> nth=0'); await p.waitForTimeout(150);
+  const vis = await p.$$eval('[data-a="ac-do"],[data-a="stop-do"],[data-a="rt-new"]', e => e.filter(x => !x.hidden && x.offsetParent).length);
+  console.log('RO visible write buttons:', vis);
+  await p.goto('file://'+__dirname+'/out/today.html#routes'); await p.waitForTimeout(400);
+  console.log('RO new route visible:', await p.$$eval('[data-a="rt-new"]', e => e.filter(x => x.offsetParent).length));
+  console.log(errs.length ? errs.join('\n') : 'no errors'); await b.close(); })();

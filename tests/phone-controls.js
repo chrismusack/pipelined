@@ -1,0 +1,30 @@
+const { chromium, devices } = require('playwright');
+const U='file://'+__dirname+'/out/now-today.html#'; let pass=0, fail=0; const ok=(c,l)=>{ if(c){pass++;console.log('PASS',l);} else {fail++;console.log('FAIL',l);} };
+(async () => { const b = await chromium.launch(); const m = await b.newPage({ ...devices['iPhone 13'] }); const errs=[]; m.on('pageerror', e=>errs.push(e.message));
+ await m.goto(U+'actions'); await m.waitForTimeout(600);
+ ok(await m.isVisible('select[data-daysel]') && !(await m.isVisible('.dchips')), 'phone: day dropdown shown, chips hidden');
+ await m.selectOption('select[data-daysel]', 'all'); await m.waitForTimeout(200); ok((await m.inputValue('select[data-daysel]')) === 'all', 'day dropdown switches view');
+ const tabs = await m.$$eval('#tabbar button', bs => bs.map(b => b.textContent.trim().replace(/\d+$/,''))); ok(tabs.join(',') === 'Actions,Routes,Deals,Accounts,Inbox', 'tab bar: '+tabs.join(','));
+ await m.click('#topdash'); await m.waitForTimeout(400); ok(/#dashboard|^$/.test(await m.evaluate(()=>location.hash)) && await m.isVisible('.rbar'), 'top-bar Dashboard button opens Dashboard');
+ await m.goto(U+'routes'); await m.waitForTimeout(400); ok(!(await m.isVisible('.cbar')), 'routes filters folded'); await m.click('[data-a="fold-rt"]'); await m.waitForTimeout(150); ok(await m.isVisible('.cbar'), 'routes filters open on tap');
+ await m.selectOption('#rt-sort', 'name'); await m.waitForTimeout(200); const first = await m.textContent('.rrun .nm'); ok(/Evansville/.test(first), 'sort by route name works on phone: '+first);
+ await m.click('.rrun >> nth=0'); await m.waitForTimeout(400); ok(await m.isVisible('.rgrid'), 'tap run card opens route page');
+ await m.goto(U+'route-rt-us-41-north'); await m.waitForTimeout(500);
+ const before = await m.$$eval('.rgrid .ac.stop:not(.home):not(.done) .ac-n b', e => e.map(x=>x.textContent));
+ const n0 = await m.evaluate(() => window.__WRITES__.length);
+ await m.click('.rgrid .ac.stop:not(.home) [data-a="stop-mv"][data-dir="1"] >> nth=0'); await m.waitForTimeout(400);
+ const after = await m.$$eval('.rgrid .ac.stop:not(.home):not(.done) .ac-n b', e => e.map(x=>x.textContent));
+ const w = await m.evaluate((n) => window.__WRITES__.slice(n), n0);
+ ok(after[0] === before[1] && after[1] === before[0] && w.some(x => /^runs\//.test(x[1]) && Array.isArray(x[2].order)), 'stop ▼ swaps 1 and 2 and saves order');
+ ok(await m.$eval('.rgrid .ac.stop:not(.home) [data-a="stop-mv"][data-dir="-1"] >> nth=0', e=>e.disabled).catch(()=>true), 'first ▲ disabled');
+ await m.goto(U+'accounts'); await m.waitForTimeout(400); ok(await m.isVisible('#acct-q') && !(await m.isVisible('select[data-bind="acctF.rel"]')), 'accounts: search visible, filters folded');
+ await m.click('[data-a="fold-acct"]'); await m.waitForTimeout(150); ok(await m.isVisible('select[data-bind="acctF.rel"]'), 'accounts filters open on tap');
+ // read-only
+ const r = await b.newPage({ ...devices['iPhone 13'] }); await r.addInitScript(() => { window.__RO__ = true; }); await r.goto(U+'route-rt-us-41-north'); await r.waitForTimeout(600);
+ ok((await r.$$('[data-a="stop-mv"]:not([hidden])')).length === 0, 'read-only: no ▲▼');
+ // desktop unchanged
+ const d = await b.newPage({ viewport:{width:1280,height:900} }); await d.goto(U+'actions'); await d.waitForTimeout(500);
+ ok(await d.isVisible('.dchips') && !(await d.isVisible('select[data-daysel]')) && !(await d.isVisible('#topdash')) && !(await d.isVisible('[data-a="fold-rt"]')), 'desktop: chips, no phone controls');
+ await d.goto(U+'routes'); await d.waitForTimeout(400); ok(await d.isVisible('.tbl-wrap.resp table') && !(await d.isVisible('.rlist')), 'desktop: routes table');
+ ok(!errs.length, 'no page errors '+errs.join('|'));
+ console.log('PASS', pass, 'FAIL', fail); await b.close(); })();

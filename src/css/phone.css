@@ -1,0 +1,161 @@
+/* ---- Version 10.1: phone layout ---- */
+/* desktop defaults for the new pieces */
+.days-sel{display:none}
+.fold-t{display:none}
+#topdash{display:none}
+.rline{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.chip.rnone{background:#333333;color:#A3A3A3;border-color:transparent;font-weight:600}
+
+/* phones: nothing wider than the screen, everything stacks */
+@media (max-width:900px){
+  #topdash{display:inline-grid}
+  #topdash[aria-current="page"]{color:var(--brand-text);background:var(--max);color:#FFFFFF}
+  html,body{overflow-x:hidden}
+  .page{min-width:0;max-width:100vw;box-sizing:border-box}
+  .page > *{min-width:0;max-width:100%}
+}
+@media (max-width:900px){
+  /* page heads wrap instead of pushing buttons off screen */
+  .head{flex-wrap:wrap;align-items:flex-start}
+  .head > div:first-child{flex:1 1 100%;min-width:0}
+  .head .row{flex-wrap:wrap}
+  .head .btn{flex:1 1 auto;justify-content:center}
+
+  /* Actions status bar: 2-across metric grid, no sideways strip */
+  .mets{display:grid !important;grid-template-columns:repeat(2,minmax(0,1fr)) !important;overflow:visible !important;margin:0 !important;padding:0 !important;gap:8px}
+  .met{min-width:0 !important;flex:initial !important}
+  .met span{white-space:normal;line-height:1.2}
+
+  /* Actions day chips become one dropdown */
+  .dchips{display:none !important}
+  .days-sel{display:block;width:100%}
+  .days-sel select{width:100%}
+
+  /* Dashboard range presets wrap instead of scrolling */
+  .rbar .days{flex-wrap:wrap;width:auto;overflow:visible}
+  .rbar .days button{flex:1 1 auto;justify-content:center}
+
+  /* action cards: name on line 1; heat, type, due on line 2; note on line 3 */
+  .ac:not(.stop) > .ac-r{display:grid;grid-template-columns:auto auto auto minmax(0,1fr) auto;column-gap:8px;row-gap:4px;align-items:center}
+  .ac:not(.stop) > .ac-r > .ac-ck{grid-column:1;grid-row:1 / span 3;align-self:start;padding-top:2px}
+  .ac:not(.stop) > .ac-r > .ac-n{grid-column:2 / 5;grid-row:1;flex:initial}
+  .ac:not(.stop) > .ac-r > .ac-n b{white-space:normal;overflow-wrap:anywhere}
+  .ac:not(.stop) > .ac-r > .ac-h{grid-column:2;grid-row:2;width:auto}
+  .ac:not(.stop) > .ac-r > .ac-t{display:block;grid-column:3;grid-row:2;width:auto;font-size:12.5px}
+  .ac:not(.stop) > .ac-r > .ac-d{grid-column:4;grid-row:2;width:auto;min-width:0}
+  .ac:not(.stop) > .ac-r > .ac-d .chip{white-space:normal}
+  .ac:not(.stop) > .ac-r > .ac-v{display:none}
+  .ac:not(.stop) > .ac-r > .ac-w{grid-column:2 / 5;grid-row:3;order:initial;white-space:normal;padding-left:0;overflow-wrap:anywhere}
+  .ac:not(.stop) > .ac-r > .ac-w:empty{display:none}
+  .ac:not(.stop) > .ac-r > .ac-c{grid-column:5;grid-row:1 / span 3}
+  .ac.inacct > .ac-r > .ac-h{grid-row:1}
+  .ac.inacct > .ac-r > .ac-t{grid-row:1}
+  .ac.inacct > .ac-r > .ac-d{grid-row:1}
+  .ac.inacct > .ac-r > .ac-w{grid-row:2}
+  .ac-b{overflow-wrap:anywhere}
+  .ac-foot{flex-wrap:wrap}
+  .ac-foot .b{flex:1 1 auto}
+  .ac-foot .grow{display:none}
+  .rchips{flex-wrap:wrap}
+  .nxbox{flex-wrap:wrap}
+  .nxbox .sg3{flex:1 1 100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+  .nxbox .inp.sm[type=date]{flex:1 1 140px;width:auto}
+  .nxbox .rline{flex:1 1 100%}
+  .nxbox .rline .chip{white-space:normal}
+  .nxbox .inp.grow{flex:1 1 100%}
+
+  /* fold-away filter bars (Accounts, Routes) */
+  .fold-t{display:inline-flex;justify-self:start;width:max-content}
+  .cbar.fold:not(.show){display:none}
+  .filters.fold:not(.show) .fld:not(.keep){display:none}
+  .filters{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .filters .fld.keep{grid-column:1 / -1 !important}
+  .cbar .fld{flex:1 1 100%}
+
+  /* every table becomes a stack of cards */
+  .tbl-wrap.stk{overflow:visible;border:0;background:transparent;padding:0}
+  .tbl-wrap.stk table,.tbl-wrap.stk tbody,.tbl-wrap.stk tr,.tbl-wrap.stk td{display:block;width:auto;max-width:none;min-width:0}
+  .tbl-wrap.stk thead{display:none}
+  .tbl-wrap.stk tbody tr{background:#333333;border-radius:12px;padding:8px 12px;margin-bottom:8px}
+  .tbl-wrap.stk tbody tr td{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:4px 0;border:0;background:transparent;border-radius:0;text-align:right;overflow-wrap:anywhere;white-space:normal}
+  .tbl-wrap.stk tbody tr td::before{content:attr(data-l);flex:none;max-width:45%;text-align:left;color:#A3A3A3;font-size:12px;font-weight:500}
+  .tbl-wrap.stk tbody tr td[data-l=""]::before{display:none}
+  .tbl-wrap.stk tbody tr td:first-child{font-weight:600}
+  .tbl-wrap.stk tbody tr td:empty{display:none}
+  .tbl-wrap.stk tbody tr td[colspan]{display:block;text-align:left}
+  .tbl-wrap.stk tbody tr td .btn{margin-left:auto}
+  .tbl-wrap.stk td.desc{min-width:0;max-width:none}
+  .tbl-wrap.stk td.dt{white-space:normal}
+
+  /* route page strip and buttons */
+  .rdash,.rgrid{grid-template-columns:minmax(0,1fr) !important}
+  .rhead,.rctl{flex-wrap:wrap}
+  .rhead .row,.rctl .row{flex-wrap:wrap}
+  .urow .inp{width:100%}
+  .urow b{flex:1 1 100%}
+}
+@media (max-width:380px){
+  .tabbar button{font-size:10.5px}
+  .met b{font-size:16px}
+}
+@media (max-width:900px){
+  .mlist{grid-template-columns:minmax(0,1fr)}
+  .mrow{min-width:0}
+  .mrow .r1{min-width:0}
+  .mrow .r1 > *{min-width:0}
+  .mrow .nm{overflow-wrap:anywhere}
+}
+@media (max-width:900px){
+  .mrow > *{min-width:0}
+  .mrow .btn,.mrow .mono{white-space:normal;max-width:100%;text-align:left;overflow-wrap:anywhere;height:auto}
+  .btn.copyph{white-space:normal;height:auto;max-width:100%;overflow-wrap:anywhere}
+}
+.mvb{display:none}
+.ib.xs{width:30px;height:26px;min-height:0;font-size:11px;padding:0}
+.ib.xs:disabled{opacity:.3}
+@media (max-width:900px){
+  /* metrics: 3 across, compact */
+  .mets{grid-template-columns:repeat(3,minmax(0,1fr)) !important;gap:6px}
+  .met{display:grid;grid-template-columns:minmax(0,1fr);row-gap:2px;padding:8px 9px}
+  .met .svg{display:none}
+  .met b{font-size:17px}
+  .met span{font-size:11.5px}
+
+  /* route stop cards: name wraps, chip on its own line, up/down instead of drag */
+  .ac.stop > .ac-r{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;column-gap:10px;row-gap:4px;align-items:center}
+  .ac.stop > .ac-r > .grip{display:none}
+  .ac.stop > .ac-r > .mvb{display:flex;flex-direction:column;gap:4px;grid-column:1;grid-row:1 / span 3}
+  .ac.stop > .ac-r > .sn{grid-column:2;grid-row:1 / span 3}
+  .ac.stop > .ac-r > .ac-n{grid-column:3;grid-row:1;flex:initial}
+  .ac.stop > .ac-r > .ac-n b{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+  .ac.stop > .ac-r > .ac-d{grid-column:3;grid-row:2;width:auto;min-width:0}
+  .ac.stop > .ac-r > .ac-w{grid-column:3;grid-row:3;order:initial;padding-left:0;flex:initial}
+  .ac.stop > .ac-r > .ac-w:empty{display:none}
+  .ac.stop > .ac-r > .ac-v{grid-column:4;grid-row:2;width:auto;font-size:12.5px}
+  .ac.stop > .ac-r > .ac-c{grid-column:4;grid-row:1;width:auto}
+  .ac.stop.home > .ac-r{grid-template-columns:auto minmax(0,1fr) auto}
+  .ac.stop.home > .ac-r > .sn{grid-column:1}
+  .ac.stop.home > .ac-r > .ac-n{grid-column:2}
+  .ac.stop.home > .ac-r > .ac-w{grid-column:2;grid-row:2}
+  .ac.stop.home > .ac-r > .ac-v{grid-column:3;grid-row:1}
+  .ac.stop.done > .ac-r > .sn{grid-column:1}
+  .ac.stop.done > .ac-r{grid-template-columns:auto minmax(0,1fr)}
+  .ac.stop.done > .ac-r > .ac-n,.ac.stop.done > .ac-r > .ac-w{grid-column:2}
+  .ac.stop.done > .ac-r > .ac-w{grid-row:2}
+
+  /* route run cards */
+  .rrun{gap:6px}
+  .rrun .r1 .nm{overflow-wrap:anywhere}
+  .rrun .r2{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .rrun .r2 .mbar{flex:1 1 80px;margin:0}
+  .rrun.done{opacity:.7}
+}
+@media (max-width:900px){ .ac.stop > .ac-r > .ac-v{display:block;color:#A3A3A3} }
+@media (max-width:900px){ .nxbox .sg3 button{padding:0 4px;font-size:13px;white-space:nowrap;min-width:0} }
+@media (max-width:900px){
+  .deals-card .est > div[style]{grid-template-columns:minmax(0,1fr)}
+  .deals-card .est div,.deals-card .est p,.deals-card .est span{min-width:0;overflow-wrap:anywhere}
+  .dsheet{max-width:100vw;box-sizing:border-box}
+  .dsheet *{min-width:0}
+  .dsheet .tchips .inp.sm{width:auto;flex:1 1 140px}
+}
