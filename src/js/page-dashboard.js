@@ -70,10 +70,21 @@ function closeRate(n){
   const qv = q.reduce((s, r) => s + dval(r.d), 0), wv = dsum(w);
   return { f, t, qv, wv, qn:q.length, wn:w.length, pct:qv ? wv / qv * 100 : null };
 }
+// Business-development leading numbers: what the rep controls before Ops quotes anything.
+const CONVO = { discussion:1, meeting:1, dropin:1 };
+function bdNums(f, t, logs){
+  const newAccts = S.accounts.filter(a => (a.accountType || 'customer') === 'customer' && inR(String(a.createdAt || '').slice(0, 10), f, t));
+  const newDeals = S.deals.filter(d => inR(String(d.createdAt || '').slice(0, 10), f, t));
+  const convos = logs.filter(x => CONVO[x.result] && !x.inbound), walked = logs.filter(x => x.result === 'meetingheld');
+  const hand = S.deals.filter(d => (d.history || []).some(h => h && h.stage === 'handoff' && inR(String(h.date || '').slice(0, 10), f, t)));
+  const weeks = Math.max(1, workdaysIn(f, t) / 5);
+  return { newAccts, newDeals, convos, walked, hand, perWeek:hand.length / weeks };
+}
+function bySource(arr){ return LEAD_SOURCES.concat(['Not set']).map(s => { const a = arr.filter(d => (d.leadSource || 'Not set') === s); return { s, n:a.length, v:dsum(a) }; }).filter(r => r.n); }
 function dashData(){
   const [f, t] = rangeOf(ui.R), ev = estEvents();
   const est = estimatesIn(f, t, ev), won = wonIn(f, t), lost = lostIn(f, t), logs = logsIn(f, t);
-  return { f, t, wd:workdaysIn(f, t), tg:rangeTarget(f, t), est, qv:est.reduce((s, r) => s + dval(r.d), 0), won, wv:dsum(won), lost, lv:dsum(lost), logs, accts:new Set(logs.map(x => x.account)).size, aging:agingEstimates(), cr:closeRate(ui.R.trail) };
+  return { f, t, wd:workdaysIn(f, t), tg:rangeTarget(f, t), est, qv:est.reduce((s, r) => s + dval(r.d), 0), won, wv:dsum(won), lost, lv:dsum(lost), logs, accts:new Set(logs.map(x => x.account)).size, aging:agingEstimates(), cr:closeRate(ui.R.trail), bd:bdNums(f, t, logs) };
 }
 const pctOf = (v, t) => t > 0 ? Math.round(v / t * 100) : 0;
 function gTile(key, label, v, target, sub){
@@ -89,6 +100,26 @@ function typeCard(title, arr, cls, key){
     + '<div class="hbars">'+rows.map(r => '<div class="hb"><span>'+r.l+'</span><div class="bar"><i class="'+cls+'" style="width:'+(r.v ? Math.max(3, Math.round(r.v / max * 100)) : 0)+'%"></i></div><span class="n">'+money(r.v)+' · '+r.n+'</span></div>').join('')+'</div>'
     + (key === 'won' && arr.length ? '<p class="mc-foot">'+(wm != null ? 'Avg margin <b>'+Math.round(wm)+'%</b>' : 'No margins entered')+(under ? ' · <span class="bad">'+under+' under '+MARGIN_MIN+'%</span>' : '')+(noM && wm != null ? ' · '+noM+' without margin' : '')+'</p>' : '')
     + (arr.length ? '' : '<p class="muted mc-foot">None in this range.</p>')+'</section>';
+}
+function bdHtml(D){
+  const b = D.bd, n = (v, l, sub, hero) => '<div class="bn'+(hero ? ' bnhi' : '')+'"><b>'+v+'</b><span>'+l+'</span>'+(sub ? '<small>'+sub+'</small>' : '')+'</div>';
+  return '<section class="panel"><div class="ph"><h2>Business development '+iIcon('Leading numbers you control. Handoffs to Ops per week is the early warning: fewer handoffs now means fewer quotes in a few weeks.')+'</h2></div><div class="bdnums">'
+    + n(b.hand.length, 'Handoffs to Ops', (Math.round(b.perWeek * 10) / 10)+' per week', true)
+    + n(b.newAccts.length, 'New accounts', b.newDeals.length+' new deal'+(b.newDeals.length === 1 ? '' : 's'))
+    + n(b.convos.length, 'Discovery conversations', 'Discussions, meetings set, drop-ins')
+    + n(b.walked.length, 'Site visits walked', 'Logged as meeting / site visit held')+'</div></section>';
+}
+function opsCard(){
+  const rows = S.deals.filter(withOps), late = rows.filter(d => (opsDays(d) || 0) > OPS_DAYS), old = rows.reduce((m, d) => Math.max(m, opsDays(d) || 0), 0);
+  return '<section class="panel mcard opscard"><div class="ph"><h2>With Ops</h2><span class="mc-tot">'+money(dsum(rows))+'<small> · '+rows.length+' deal'+(rows.length === 1 ? '' : 's')+'</small></span></div>'
+    + (rows.length ? '<p class="mc-foot">Oldest '+old+' day'+(old === 1 ? '' : 's')+(late.length ? ' · <span class="bad">'+late.length+' over '+OPS_DAYS+' days</span>' : '')+'</p>' : '<p class="muted mc-foot">Nothing handed to Ops right now.</p>')
+    + '<div class="row"><button class="btn ghost sm" type="button" data-a="ops-open">Open With Ops report</button></div></section>';
+}
+function sourceCard(D){
+  const q = bySource(D.est.map(r => r.d)), w = bySource(D.won), all = [...new Set(q.map(r => r.s).concat(w.map(r => r.s)))];
+  const max = Math.max(1, ...q.map(r => r.v), ...w.map(r => r.v)), get = (arr, s) => arr.find(r => r.s === s) || { n:0, v:0 };
+  return '<section class="panel mcard"><div class="ph"><h2>By lead source</h2></div>'
+    + (all.length ? '<div class="hbars">'+all.map(s => { const a = get(q, s), b = get(w, s); return '<div class="hb"><span>'+esc(s)+'</span><div class="bar"><i class="t-estimate" style="width:'+(a.v ? Math.max(3, Math.round(a.v / max * 100)) : 0)+'%"></i></div><span class="n">Quoted '+money(a.v)+' · Won '+money(b.v)+'</span></div>'; }).join('')+'</div>' : '<p class="muted mc-foot">No quotes or wins in this range.</p>')+'</section>';
 }
 function touchCard(D){
   const by = Object.keys(TYPES).map(k => [k, D.logs.filter(x => x.type === k).length]).filter(r => r[1]).sort((a, b) => b[1] - a[1]);
@@ -148,7 +179,8 @@ function pDashboard(){
     + gTile('won', 'Won', D.wv, D.tg.won, D.won.length+' deal'+(D.won.length === 1 ? '' : 's')+(wm != null ? ' · avg margin '+Math.round(wm)+'%' : ''))
     + gTile('quoted', 'Quoted · estimates sent', D.qv, D.tg.quoted, D.est.length+' estimate'+(D.est.length === 1 ? '' : 's')+' sent'+(D.est.length ? ' · avg '+money(D.qv / D.est.length) : ''))
     + '</div>';
-  html += '<div class="mgrid">'+typeCard('Won this period', D.won, 'won', 'won')+typeCard('Lost this period', D.lost, 'lost', 'lost')+crCard(D.cr)+touchCard(D)+'</div>';
+  html += bdHtml(D);
+  html += '<div class="mgrid">'+opsCard()+typeCard('Won this period', D.won, 'won', 'won')+typeCard('Lost this period', D.lost, 'lost', 'lost')+crCard(D.cr)+sourceCard(D)+touchCard(D)+'</div>';
   html += agingHtml(D.aging) + funnelHtml(D.won) + detailHtml(D);
   return html;
 }

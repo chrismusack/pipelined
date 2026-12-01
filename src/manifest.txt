@@ -1,6 +1,7 @@
 shell/01-head.html
 css/base.css
 css/phone.css
+css/v102.css
 shell/02-body.html
 js/start.js
 js/icons.js
@@ -21,6 +22,7 @@ js/page-inbox-drafts.js
 js/page-inbox-review.js
 js/page-dashboard.js
 js/reports-pdf.js
+js/report-with-ops.js
 js/help.js
 js/action-writes.js
 js/zip-table.js

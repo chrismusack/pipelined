@@ -6,9 +6,12 @@ const TOWN_IX = (() => { // town -> ZIP; when a town name repeats, keep the one 
 const STATUSES = ['Protect','Reactivate','Watch','Cold'];
 const FREQ_LABEL = { 1:'Every run', 2:'Every 2nd run', 3:'Every 3rd run' };
 const RUN_RES = ['dropin','discussion','meeting','meetingheld','noanswer','estimatesent','won','lost'];
-const AC_RES = ['voicemail','noanswer','discussion','emailed','meeting','meetingheld','dropin','estimatesent','won','lost'];
-const RES_SHORT = { voicemail:'Voicemail', noanswer:'No answer', dropin:'Dropped in', meeting:'Meeting set', discussion:'Discussion', emailed:'Emailed', estimatesent:'Estimate sent', meetingheld:'Meeting held', won:'Won', lost:'Lost' };
-const NTYPES = [['call','Call'],['email','Email'],['visit','Visit'],['paperwork','Paperwork']];
+const AC_RES = ['voicemail','noanswer','discussion','emailed','meeting','meetingheld','dropin','handedoff','estimatesent','won','lost'];
+const RES_SHORT = { voicemail:'Voicemail', noanswer:'No answer', dropin:'Dropped in', meeting:'Meeting set', discussion:'Discussion', emailed:'Emailed', estimatesent:'Estimate sent', meetingheld:'Meeting held', handedoff:'Handed to Ops', won:'Won', lost:'Lost' };
+const NTYPES = [['call','Call'],['email','Email'],['visit','Visit'],['paperwork','Paperwork'],['autodraft','AI email']];
+const isAIT = (f) => f && f.ntype === 'autodraft';
+const nDue = (f) => isAIT(f) ? '' : f.ndue;
+const nWhen = (f) => isAIT(f) ? 'AI email ready to draft' : dayMD(f.ndue);
 const iIcon = (text) => '<span class="info" tabindex="0" role="img" aria-label="'+esc(text)+'" title="'+esc(text)+'">i</span>';
 const isPros = (a) => !!a && atypeOf(a) === 'customer' && relOf(a) === 'Prospect';
 const prosTag = (a) => isPros(a) ? '<span class="chip pros">PROSPECT</span>' : '';
@@ -179,9 +182,9 @@ function nextBox(sid, f, a, label){
   }
   return '<div class="nxbox"><span class="ac-lab nxl">'+(label || 'Next')+'</span>'
     + '<div class="sg3" role="group" aria-label="Next action type">'+NTYPES.map(([k, l]) => '<button type="button" data-ntype="'+esc(k)+'" data-sid="'+esc(sid)+'" class="'+(f.ntype === k ? 'on' : '')+'" aria-pressed="'+(f.ntype === k)+'">'+l+'</button>').join('')+'</div>'
-    + '<input class="inp sm" type="date" data-bind="acf.'+esc(sid)+'.ndue" data-nt="'+esc(sid)+'" value="'+esc(f.ndue)+'" aria-label="Next date">'
+    + (isAIT(f) ? '<span class="chip ai">No date: Claude drafts it when you tap Draft email</span>' : '<input class="inp sm" type="date" data-bind="acf.'+esc(sid)+'.ndue" data-nt="'+esc(sid)+'" value="'+esc(f.ndue)+'" aria-label="Next date">')
     + rl
-    + '<input class="inp sm grow" data-bind="acf.'+esc(sid)+'.nwhat" data-nt="'+esc(sid)+'" value="'+esc(f.nwhat)+'" placeholder="What’s the next step?" aria-label="Next step"></div>';
+    + '<input class="inp sm grow" data-bind="acf.'+esc(sid)+'.nwhat" data-nt="'+esc(sid)+'" value="'+esc(f.nwhat)+'" placeholder="'+(isAIT(f) ? 'What should the email say?' : 'What’s the next step?')+'" aria-label="Next step"></div>';
 }
 function aCard(x, o){
   o = o || {};
@@ -215,8 +218,14 @@ function acBody(x, a, mode, o){
   if(isAI(x)) return acMeta(a, x)+'<div class="ac-line"><span class="ac-lab">Prompt</span><textarea class="inp sm grow" rows="2" data-xf="description" data-id="'+esc(id)+'" placeholder="What should this email say?">'+esc(x.description || '')+'</textarea></div><div class="ac-foot"><button type="button" class="b t dangertext" data-a="del-act" data-id="'+esc(id)+'" aria-label="Delete">'+ic('trash')+'</button><span class="grow"></span>'+acctBtn+draftBtn(x)+'</div>';
   if(mode === 'do') return resChips(id, f, AC_RES)+nextBox(id, f, a)
     + '<div class="ac-foot"><button type="button" class="b" data-a="ac-cancel" data-id="'+esc(id)+'">Cancel</button><span class="grow"></span><button type="button" class="b amber" data-a="ac-later" data-id="'+esc(id)+'">Later</button><button type="button" class="b green" data-a="ac-loop" data-id="'+esc(id)+'">Complete Loop</button><button type="button" class="b p" data-a="ac-save" data-id="'+esc(id)+'">Save + next</button></div>';
-  if(mode === 'edit') return '<div class="ac-edit"><label class="fld"><span>Type</span><select class="inp sm" data-xf="type" data-id="'+esc(id)+'">'+typeOpts(x.type)+'</select></label><label class="fld"><span>Due</span><input class="inp sm" type="date" data-xf="due" data-id="'+esc(id)+'" value="'+esc(x.due || '')+'"></label><label class="fld grow"><span>What</span><input class="inp sm" data-xf="description" data-id="'+esc(id)+'" value="'+esc(x.description || '')+'"></label>'+dealSelect(x.account, x.deal || '', 'data-xf="deal" data-id="'+esc(id)+'"')+'</div><div class="ac-foot"><button type="button" class="b t dangertext" data-a="del-act" data-id="'+esc(id)+'">'+ic('trash')+'Delete</button><span class="grow"></span><button type="button" class="b p" data-a="ac-edit-done" data-id="'+esc(id)+'">Done</button></div>';
+  if(mode === 'edit') return '<div class="ac-edit"><label class="fld"><span>Type</span><select class="inp sm" data-xf="type" data-id="'+esc(id)+'">'+typeOpts(x.type)+'</select></label><label class="fld"><span>Due</span><input class="inp sm" type="date" data-xf="due" data-id="'+esc(id)+'" value="'+esc(x.due || '')+'"></label>'+(x.type === 'visit' ? editRouteLine(x, a) : '')+'<label class="fld grow"><span>What</span><input class="inp sm" data-xf="description" data-id="'+esc(id)+'" value="'+esc(x.description || '')+'"></label>'+dealSelect(x.account, x.deal || '', 'data-xf="deal" data-id="'+esc(id)+'"')+'</div><div class="ac-foot"><button type="button" class="b t dangertext" data-a="del-act" data-id="'+esc(id)+'">'+ic('trash')+'Delete</button><span class="grow"></span><button type="button" class="b p" data-a="ac-edit-done" data-id="'+esc(id)+'">Done</button></div>';
   return acMeta(a, x)+'<div class="ac-foot"><button type="button" class="b p" data-a="ac-do" data-id="'+esc(id)+'">Complete</button><button type="button" class="b" data-a="ac-edit" data-id="'+esc(id)+'">Edit</button><label class="b movd">Move date <input type="date" data-xf="due" data-id="'+esc(id)+'" value="'+esc(x.due || '')+'" aria-label="Move date"></label><span class="grow"></span>'+acctBtn+'</div>';
+}
+function editRouteLine(x, a){
+  const r = IX.acRoute && a && a.id ? IX.acRoute.get(a.id) : null, nr = r ? nextOnRoute(a) : null;
+  if(nr) return '<span class="rline"><button type="button" class="chip brand rsug" data-a="use-run-x" data-id="'+esc(x.id)+'" data-d="'+esc(nr.d)+'">Next on route · '+esc(nr.r.name)+' · '+dayMD(nr.d)+(x.due === nr.d ? ' ✓' : '')+'</button>'+iIcon('Tap to move this visit to the route’s next run.')+'</span>';
+  if(r) return '<span class="rline"><span class="chip rnone">Route · '+esc(r.name)+' · no run scheduled</span></span>';
+  return '<span class="rline"><span class="chip rnone">No route</span>'+iIcon('This account isn’t on a route. Set Route on the account page, or add its town to a route in Route settings.')+'</span>';
 }
 function newActionCard(a, nx){
   const sid = 'new:'+a.id, f = acState(sid);
@@ -234,33 +243,33 @@ async function acComplete(xid, how){
   const keepDeal = x.deal && dealOf(x.deal) && dealOf(x.deal).status === 'open' ? x.deal : '';
   if(x.needsNext){
     if(how === 'loop'){ const ok = await w(() => del('actions', xid), 'Loop completed'); if(ok){ delete ui.acf[xid]; ui.ac = { open:'', mode:'' }; render(true); } return; }
-    if(!f.ntype || !f.ndue || !String(f.nwhat).trim()){ toast('The next step needs a type, a date and what to do.'); return; }
-    const ok = await w(() => upd('actions', xid, { type:f.ntype, due:f.ndue, description:String(f.nwhat).trim(), needsNext:false, deal:x.deal || '' }), 'Next step saved for '+dayMD(f.ndue));
+    if(!f.ntype || !nDue(f) && !isAIT(f) || !String(f.nwhat).trim()){ toast('The next step needs a type, a date and what to do.'); return; }
+    const ok = await w(() => upd('actions', xid, { type:f.ntype, due:nDue(f), description:String(f.nwhat).trim(), needsNext:false, deal:x.deal || '' }), isAIT(f) ? 'AI email saved. Tap Draft email when ready.' : 'Next step saved for '+dayMD(f.ndue));
     if(ok){ delete ui.acf[xid]; ui.ac = { open:'', mode:'' }; render(true); } return;
   }
   if(!f.result || !String(f.note).trim()){ toast('Pick a result and add a note first.'); return; }
   if(f.result === 'meeting' && !f.meet){ toast('Add the meeting date.'); return; }
-  if(how === 'next' && (!f.ntype || !f.ndue || !String(f.nwhat).trim())){ toast('Fill in the next step, or tap Later or Complete Loop.'); return; }
+  if(how === 'next' && (!f.ntype || !nDue(f) && !isAIT(f) || !String(f.nwhat).trim())){ toast('Fill in the next step, or tap Later or Complete Loop.'); return; }
   const nid = newId('act');
   const ok = await w(async () => {
     await upd('actions', x.id, { heat:heatOf(x).s, status:'done', result:f.result, resultNote:String(f.note).trim(), doneDate:day, meetingDate:f.result === 'meeting' ? f.meet : (f.result === 'meetingheld' ? day : ''), inST:false, inSTDate:'', loggedAt:new Date().toISOString(), contact:a.contact || '', loop });
     if(f.result === 'won' && a.relationship !== 'Customer') await upd('accounts', a.id, { relationship:'Customer' });
     const base = { account:a.id, accountName:a.name, status:'open', contact:a.contact || '', deal:keepDeal, loop, source:'app', createdAt:new Date().toISOString() };
-    if(how === 'next') await put('actions', nid, Object.assign(base, { type:f.ntype, description:String(f.nwhat).trim(), due:f.ndue }));
+    if(how === 'next') await put('actions', nid, Object.assign(base, { type:f.ntype, description:String(f.nwhat).trim(), due:nDue(f) }));
     if(how === 'later') await put('actions', nid, Object.assign(base, { type:'', description:'', due:'', needsNext:true, prevNote:String(f.note).trim().slice(0, 200) }));
   });
   if(!ok) return;
   const r = f.result; delete ui.acf[xid];
   await applyDealResult(a.id, xid, r, f.note);
   ui.ac = { open:'', mode:'' };
-  toast(how === 'next' ? 'Logged · next step '+dayMD(f.ndue) : how === 'later' ? 'Logged · next step waiting at the top' : 'Logged · loop completed');
+  toast(how === 'next' ? 'Logged · next step '+nWhen(f) : how === 'later' ? 'Logged · next step waiting at the top' : 'Logged · loop completed');
   render(true);
 }
 async function saveNewAction(aid){
   const a = accOf(aid), sid = 'new:'+aid, f = acState(sid); if(!a) return;
-  if(!f.ntype || !f.ndue || !String(f.nwhat).trim()){ toast('A new action needs a type, a date and what to do.'); return; }
+  if(!f.ntype || !nDue(f) && !isAIT(f) || !String(f.nwhat).trim()){ toast(isAIT(f) ? 'Tell Claude what the email should say.' : 'A new action needs a type, a date and what to do.'); return; }
   const id = newId('act');
-  const ok = await w(() => put('actions', id, { account:aid, accountName:a.name, type:f.ntype, description:String(f.nwhat).trim(), due:f.ndue, status:'open', contact:a.contact || '', deal:f.deal || '', loop:id, source:'app', createdAt:new Date().toISOString() }), 'Action saved for '+dayMD(f.ndue));
+  const ok = await w(() => put('actions', id, { account:aid, accountName:a.name, type:f.ntype, description:String(f.nwhat).trim(), due:nDue(f), status:'open', contact:a.contact || '', deal:f.deal || '', loop:id, source:'app', createdAt:new Date().toISOString() }), (isAIT(f) ? 'AI email saved. Tap Draft email when ready.' : 'Action saved for '+dayMD(f.ndue)));
   if(ok){ delete ui.acf[sid]; delete ui.next[aid]; render(true); }
 }
 async function runPatch(r, D, fn){
@@ -274,7 +283,7 @@ async function stopComplete(rid, D, aid){
   const sid = 'stop:'+runKey(rid, D)+':'+aid, f = acState(sid), day = today();
   if(!f.result || !String(f.note).trim()){ toast('Pick a result and add a note first.'); return; }
   if(f.result === 'meeting' && !f.meet){ toast('Add the meeting date.'); return; }
-  const wantNext = !!(f.ndue && String(f.nwhat).trim());
+  const wantNext = !!((nDue(f) || isAIT(f)) && String(f.nwhat).trim());
   const vis = (IX.openAll.get(aid) || []).find(x => x.type === 'visit' && x.due === D);
   const lid = vis ? vis.id : newId('log'), nid = newId('act'), key = runKey(rid, D);
   const logData = { status:'done', result:f.result, resultNote:String(f.note).trim(), doneDate:day, meetingDate:f.result === 'meeting' ? f.meet : (f.result === 'meetingheld' ? day : ''), inST:false, inSTDate:'', loggedAt:new Date().toISOString(), contact:a.contact || '', routeRun:key };
@@ -282,11 +291,11 @@ async function stopComplete(rid, D, aid){
     if(vis) await upd('actions', vis.id, Object.assign({ heat:heatOf(vis).s }, logData));
     else await put('actions', lid, Object.assign({ account:aid, accountName:a.name, type:'visit', description:'Route visit · '+r.name, due:D, inbound:false, deal:'', source:'app: route', createdAt:new Date().toISOString() }, logData));
     if(f.result === 'won' && a.relationship !== 'Customer') await upd('accounts', aid, { relationship:'Customer' });
-    if(wantNext) await put('actions', nid, { account:aid, accountName:a.name, type:f.ntype || 'call', description:String(f.nwhat).trim(), due:f.ndue, status:'open', contact:a.contact || '', deal:'', loop:lid, source:'app', createdAt:new Date().toISOString() });
+    if(wantNext) await put('actions', nid, { account:aid, accountName:a.name, type:f.ntype || 'call', description:String(f.nwhat).trim(), due:nDue(f), status:'open', contact:a.contact || '', deal:'', loop:lid, source:'app', createdAt:new Date().toISOString() });
   });
   if(!ok) return;
   delete ui.acf[sid]; await applyDealResult(aid, lid, f.result, f.note);
-  ui.ac = { open:'', mode:'' }; toast(wantNext ? 'Visit logged · next step '+dayMD(f.ndue) : 'Visit logged'); render(true);
+  ui.ac = { open:'', mode:'' }; toast(wantNext ? 'Visit logged · next step '+nWhen(f) : 'Visit logged'); render(true);
 }
 
 // ----- route stop card (same card, route flavor) -----

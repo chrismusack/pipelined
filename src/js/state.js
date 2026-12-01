@@ -15,7 +15,7 @@ const ui = {
   A: loadA(), pop: null, fsheet: false, modal: null, modalFn: null, sel: new Set(), acctRows: [],
   acctF: { q:'', type:'all', rel:'all', show:'active', seg:'all', goal:'' },
   ld: { from:'', to:'', group:'account', quiet:true }, la: { from:'', to:'', q:'', showLogged:false },
-  D: { q:'', service:'all', attn:false, stage:'', tab:'open' }, deal: null, dealForm: null, dealPrompt: {},
+  D: { q:'', service:'all', source:'all', attn:false, stage:'', tab:'open' }, deal: null, dealForm: null, dealPrompt: {}, opsRep: null,
   route: { zip:'', date:'', count:'' }, routeOpen: false, editGoals:false, sheet:false, drafting:new Set(),
   stv: false, asel: new Set(), aRows: [], pdfBusy: false, help: false, actOpen: new Set(), actShut: new Set(), inboxTab: '',
   ac: { open:'', mode:'' }, acf: {}, rbOpen: new Set(), RT: { range:'4w', route:'all', sort:'date', show:'runs' }, rid: '', rdate: '', redit: null, unOpen: false, sug: null

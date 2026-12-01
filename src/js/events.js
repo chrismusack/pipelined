@@ -92,8 +92,11 @@ document.addEventListener('change', async (e) => {
     if((k === 'due' || k === 'description') && !String(v).trim()){ toast('That field is required.'); render(true); return; }
     if(k === 'type'){ // switching to or from the AI draft action
       const x = S.actions.find(z => z.id === id), data = { type:v };
+      let msg = v === 'autodraft' ? 'Now an AI draft. Write the email prompt, then tap Draft email.' : 'Saved';
       if(v === 'autodraft') data.due = ''; else if(x && !x.due) data.due = today();
-      await w(() => upd('actions', id, data), v === 'autodraft' ? 'Now an AI draft. Write the email prompt, then tap Draft email.' : 'Saved');
+      const ac = x && accOf(x.account), nr = v === 'visit' && ac ? nextOnRoute(ac) : null;
+      if(nr){ data.due = nr.d; msg = 'Visit set for the next '+nr.r.name+' run · '+dayMD(nr.d); }
+      await w(() => upd('actions', id, data), msg);
       render(true); return;
     }
     await w(() => upd('actions', id, { [k]: String(v).trim() }), 'Saved');
@@ -122,7 +125,7 @@ document.addEventListener('keydown', (e) => {
   if((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[role="button"][data-a]') && e.target === document.activeElement){ e.preventDefault(); e.target.click(); return; }
   if(e.key === 'Enter' && e.target.id === 'rt-town'){ e.preventDefault(); addTown(); return; }
   if((e.key === 'Enter' || e.key === ' ') && e.target.matches('.card[data-open],.mrow[data-open]') && e.target === document.activeElement){ e.preventDefault(); go('profile', e.target.dataset.open); }
-  if(e.key === 'Escape' && (ui.sheet || ui.fsheet || ui.pop || ui.modal || ui.deal || ui.help || ui.redit)){ if(ui.modal) ui.modal = null; else { ui.sheet = false; ui.fsheet = false; ui.pop = null; ui.deal = null; ui.help = false; ui.redit = null; } render(true); }
+  if(e.key === 'Escape' && (ui.sheet || ui.fsheet || ui.pop || ui.modal || ui.deal || ui.help || ui.redit || ui.opsRep)){ if(ui.modal) ui.modal = null; else if(ui.deal && ui.opsRep) ui.deal = null; else { ui.sheet = false; ui.fsheet = false; ui.pop = null; ui.deal = null; ui.help = false; ui.redit = null; ui.opsRep = null; } render(true); }
   if((e.key === 'Enter' || e.key === ' ') && e.target.matches('.dcard[data-deal]')){ e.preventDefault(); ui.deal = { id:e.target.dataset.deal }; render(true); }
 });
 document.addEventListener('click', async (e) => {
@@ -147,9 +150,9 @@ document.addEventListener('click', async (e) => {
   const dt_ = t.closest('[data-dtab]');
   if(dt_){ ui.D.tab = dt_.dataset.dtab; ui.D.stage = ''; render(true); return; }
   const sg_ = t.closest('[data-stagego]');
-  if(sg_){ ui.D = { q:'', service:'all', attn:false, stage:sg_.dataset.stagego, tab:'open' }; go('deals', null, true); return; }
+  if(sg_){ ui.D = { q:'', service:'all', source:'all', attn:false, stage:sg_.dataset.stagego, tab:'open' }; go('deals', null, true); return; }
   const dgo = t.closest('[data-dgo]');
-  if(dgo){ const k = dgo.dataset.dgo; ui.D = { q:'', service:'all', attn:false, stage:'', tab:(k === 'won' || k === 'won90') ? 'won' : 'open' }; go('deals', null, true); return; }
+  if(dgo){ const k = dgo.dataset.dgo; ui.D = { q:'', service:'all', source:'all', attn:false, stage:'', tab:(k === 'won' || k === 'won90') ? 'won' : 'open' }; go('deals', null, true); return; }
   const gl = t.closest('[data-goal]');
   if(gl){ ui.acctF = { q:'', type:'all', rel:'all', show:'all', seg:'all', goal:gl.dataset.goal }; ui.sel.clear(); go('accounts', null, true); return; }
   const rp = t.closest('[data-rp]');
@@ -196,6 +199,7 @@ document.addEventListener('click', async (e) => {
     if(a === 'new-save'){ await saveNewAction(id); return; }
     if(a === 'new-cancel'){ delete ui.next[id]; delete ui.acf['new:'+id]; render(true); return; }
     if(a === 'stop-mv'){ const r = routeById(ui.rid); if(!r) return; const run = buildRun(r, ui.rdate); if(!run.live) return; const ids = run.plan.map(c => c.a.id), i = ids.indexOf(b.dataset.id), j = i + Number(b.dataset.dir); if(i < 0 || j < 0 || j >= ids.length) return; [ids[i], ids[j]] = [ids[j], ids[i]]; await runPatch(r, run.D, d => { d.order = ids; return d; }); render(true); return; }
+    if(a === 'use-run-x'){ await w(() => upd('actions', b.dataset.id, { due:b.dataset.d }), 'Moved to the route run · '+dayMD(b.dataset.d)); render(true); return; }
     if(a === 'use-run'){ const f = acState(b.dataset.sid); f.ndue = b.dataset.d; f._dt = true; render(true); return; }
     if(a === 'stop-save'){ await stopComplete(b.dataset.r, b.dataset.d, id); return; }
     if(a === 'stop-bump' || a === 'stop-add'){ const r = routeById(b.dataset.r); if(!r) return; const add = a === 'stop-add'; const ok = await runPatch(r, b.dataset.d, d => { const bu = new Set(d.bumped || []), ad = new Set(d.added || []); if(add){ bu.delete(id); ad.add(id); } else { ad.delete(id); bu.add(id); } d.bumped = [...bu]; d.added = [...ad]; d.order = (d.order || []).filter(z => z !== id); return d; }); if(ok){ ui.ac = { open:'', mode:'' }; toast(add ? 'Added to this run' : 'Moved to Pending. It comes up on the next run.'); } render(true); return; }
@@ -229,6 +233,13 @@ document.addEventListener('click', async (e) => {
     if(a === 'add-action'){ ui.next[id] = { type:'call', description:'', due:today(), after:'' }; delete ui.acf['new:'+id]; render(true); return; }
     if(a === 'deal-new'){ const ac = id ? accOf(id) : null; ui.dealForm = { account:id || '', accountName:'', title:'', value:'', margin:'', dealType:ac ? (relOf(ac) === 'Customer' ? 'existing' : 'new') : '', stage:'lead', probability:'', expectedClose:'', service:'', stProject:'', notes:'' }; ui.deal = { new:true }; render(true); return; }
     if(a === 'deal-close'){ ui.deal = null; ui.dealForm = null; render(true); return; }
+    if(a === 'ops-open'){ ui.opsRep = { owner:'all', edit:false, ownersText:null }; ui.deal = null; render(true); return; }
+    if(a === 'ops-close'){ ui.opsRep = null; render(true); return; }
+    if(a === 'ops-copy'){ copyVal(opsText(ui.opsRep && ui.opsRep.owner), 'With Ops report'); return; }
+    if(a === 'ops-pdf'){ const o = ui.opsRep && ui.opsRep.owner; await savePdf(() => buildOpsPdf(o), opsFileName(o)); return; }
+    if(a === 'ops-owners-edit'){ ui.opsRep.edit = true; ui.opsRep.ownersText = opsOwners().join('\n'); render(true); return; }
+    if(a === 'ops-owners-cancel'){ ui.opsRep.edit = false; ui.opsRep.ownersText = null; render(true); return; }
+    if(a === 'ops-owners-save'){ await saveOpsOwners(); return; }
     if(a === 'deal-create'){
       const f = ui.dealForm; if(!f) return;
       if(!f.account && f.accountName){ const hit = S.accounts.find(x => x.name.toLowerCase() === f.accountName.trim().toLowerCase()) || S.accounts.find(x => norm(x.name) === norm(f.accountName)); if(hit) f.account = hit.id; }

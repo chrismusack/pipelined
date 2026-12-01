@@ -28,9 +28,11 @@ function render(force){
   if(ui.fsheet && ui.page === 'actions') ov = fsheetHtml();
   else if(ui.help) ov = helpHtml();
   else if(ui.deal) ov = dealSheetHtml();
+  else if(ui.opsRep) ov = opsReportHtml();
   else if(ui.redit) ov = routeSheetHtml();
   if(ui.modal) ov += modalHtml();
   $('overlay').innerHTML = ov;
+  stackTables($('overlay'));
   if(RO){ lockdown($('main')); lockdown($('overlay')); }
 }
 document.addEventListener('focusout', () => setTimeout(() => { if(pending && !editing() && !down) render(); }, 0));
@@ -73,7 +75,7 @@ function go(page, acct, keep){
   if(page === 'profile'){ if(ui.page !== 'profile') ui.prev = ui.page; ui.acct = acct; }
   else if(page === 'route'){ ui.rid = acct || ui.rid; ui.prev = 'route'; }
   else { ui.prev = page; }
-  ui.page = page; ui.sheet = false; ui.fsheet = false; ui.pop = null; ui.armed = ''; ui.deal = null; ui.redit = null; ui.ac = { open:'', mode:'' };
+  ui.page = page; ui.sheet = false; ui.fsheet = false; ui.pop = null; ui.armed = ''; ui.deal = null; ui.redit = null; ui.opsRep = null; ui.ac = { open:'', mode:'' };
   try { history.replaceState(null, '', '#'+(page === 'profile' ? 'acct-'+acct : page === 'route' ? 'route-'+ui.rid : page)); } catch(e){}
   if(page !== 'profile') lsSet('crm2-page', page);
   render(true); window.scrollTo(0,0);

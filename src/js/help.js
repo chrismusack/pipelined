@@ -1,5 +1,5 @@
 // ---------- HELP ----------
-const APP_VERSION = 'Version 10.1 · Nov 19, 2026';
+const APP_VERSION = 'Version 10.2 · Dec 1, 2026';
 const SETUP_PROMPT = 'Publish the attached HTML file as a new artifact for me. Give it these capabilities: db with rules [{path:"", read:"view", write:"owner"}], user, downloads: true, and sample. Don’t add any others, and don’t change the file.';
 const UPDATE_PROMPT = 'Update my existing Pipelined CRM artifact with the attached HTML file. Here is its link: [paste your CRM link]. Keep the same link, its data and its capabilities. Don’t change the file.';
 function helpHtml(){

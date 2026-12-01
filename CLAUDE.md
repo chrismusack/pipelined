@@ -34,5 +34,5 @@ This repo holds its source. The live page is built from it.
 1. Backup: fire the weekly backup scheduled task (`trig_01HdCAbj5tmiiwmAr4cSHHU9`) and confirm `claude/crm-v2-backup.json` is fresh.
 2. `python3 tools/release.py <version>` must end with "ready to publish".
 3. Publish `dist/pipelined.html` as `index.html` with `publish_files` to the slug above, `base_version` = current live version. Confirm the returned capabilities still list db, downloads, mcp (Claude Code Remote fire_trigger), sample, user.
-4. Commit, tag `v<version>`, push.
+4. Commit with the version in the message ("Release 10.2: …") and push `main` (`git -c push.negotiate=true push origin main`). Tag pushes are refused through the session proxy, so the commit message is the version marker.
 5. Update the rulebook change log, the log-sales-call skill if logging changed, and the backlog (Done + Versions row + History).

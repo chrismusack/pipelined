@@ -1,0 +1,33 @@
+/* ---- Version 10.2: Handed to Ops, With Ops report, lead source, BD numbers ---- */
+.board{grid-template-columns:repeat(6,minmax(180px,1fr))}
+.chip.stg.s-handoff{background:#4A2A10;color:#FFB066}
+.dsheet.wide{width:min(980px,100vw)}
+.oprow{flex-wrap:wrap;gap:8px;align-items:center}
+.oprow .fld{min-width:200px}
+.opstbl td{vertical-align:top}
+.opstbl td.desc{min-width:180px;max-width:320px;white-space:normal}
+.hoff .lbl{color:#FFB066}
+.dfields .fld.miss .inp{border-color:#FFB066}
+.nxbox .sg3{grid-template-columns:repeat(5,minmax(0,1fr))}
+.bdnums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.bdnums .bn{background:#2A2A2A;border:1px solid #333333;border-radius:12px;padding:12px}
+.bdnums .bn b{display:block;font-size:26px;line-height:1.1}
+.bdnums .bn span{color:#A3A3A3;font-size:12.5px}
+.bdnums .bn.bnhi{border-color:var(--brand,#0099FF)}
+.bdnums .bn small{display:block;color:#A3A3A3;font-size:11.5px;margin-top:2px}
+.opscard .row{flex-wrap:wrap;gap:8px}
+@media (max-width:900px){
+  .board{grid-template-columns:minmax(0,1fr)}
+  .bdnums{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dsheet.wide{width:100vw}
+  .oprow .fld{min-width:0;flex:1 1 100%}
+  .oprow .btn{flex:1 1 auto;justify-content:center}
+  .opstbl td > div{text-align:right;min-width:0;overflow-wrap:anywhere}
+  .opstbl td.desc{max-width:none}
+  .nxbox .sg3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  /* iPhone zooms in on any field under 16px: keep every field at 16px on phones */
+  input,select,textarea,.inp,.inp.sm{font-size:16px !important}
+  .msel-w,.msel{min-width:0;max-width:100%}
+  .msel span{min-width:0}
+  .fld{min-width:0}
+}

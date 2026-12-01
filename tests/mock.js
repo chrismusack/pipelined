@@ -16,5 +16,5 @@
       async delete(){ window.__WRITES__.push(['delete', path]); col(c).delete(id); emit(c); }
     }; }
   };
-  window.claude = { use: async (k) => k === 'db' ? db : k === 'user' ? { isOwner: async () => !window.__RO__ } : k === 'downloads' ? { save: async (o) => { window.__SAVED__ = o.filename; } } : null };
+  window.claude = { use: async (k) => k === 'db' ? db : k === 'user' ? { isOwner: async () => !window.__RO__ } : k === 'downloads' ? { save: async (o) => { window.__SAVED__ = o.filename; window.__SAVED_DATA__ = o.data; } } : null };
 })();

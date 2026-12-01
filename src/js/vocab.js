@@ -4,13 +4,13 @@ const TYPES_PICK = Object.keys(TYPES).filter(k => k !== 'estimate');
 const typeOpts = (cur) => (cur === 'estimate' ? Object.keys(TYPES) : TYPES_PICK).map(k => '<option value="'+k+'"'+(cur===k?' selected':'')+'>'+TYPES[k]+'</option>').join('');
 const RESULTS = {
   voicemail:'Left voicemail', noanswer:'No answer', dropin:'Dropped in', meeting:'Set meeting', discussion:'Discussion',
-  emailed:'Sent email', estimatesent:'Estimate sent', meetingheld:'Meeting / site visit held', won:'Won', lost:'Lost / not interested'
+  emailed:'Sent email', estimatesent:'Estimate sent', meetingheld:'Meeting / site visit held', handedoff:'Handed to Ops', won:'Won', lost:'Lost / not interested'
 };
 const QUIET = { voicemail:1, noanswer:1 };
 const NEXT = { // suggested next action after a result
   voicemail:{days:2, desc:'Call again'}, noanswer:{days:1, desc:'Call again'}, dropin:{type:'call', days:5, desc:'Follow up after drop-in'},
   meeting:{type:'visit', desc:'Meeting / site visit'}, discussion:{days:5, desc:'Follow up'}, emailed:{type:'call', days:3, desc:'Follow up on email'},
-  estimatesent:{type:'call', days:3, desc:'Follow up on estimate'}, meetingheld:{type:'paperwork', days:2, desc:'Build estimate / proposal'},
+  estimatesent:{type:'call', days:3, desc:'Follow up on estimate'}, meetingheld:{type:'call', days:2, desc:'Hand off to Ops for the estimate'}, handedoff:{type:'call', days:7, desc:'Check in with Ops on the estimate'},
   won:{type:'call', days:30, desc:'Check in after the job'}, lost:{type:'call', days:90, desc:'Check back in'}
 };
 const ACCT_TYPES = { customer:'Customer', vendor:'Vendor', expert:'Industry Expert' };
