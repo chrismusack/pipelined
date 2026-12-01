@@ -23,11 +23,11 @@ function heatCalc(x){
     if(c.n < 5) p = c.mx ? 40 * e / c.mx : 0;
     else { let lo = 0, eq = 0; for(const v of c.vals){ if(v < e) lo++; else if(v === e) eq++; } p = 40 * (lo + eq / 2) / c.n; }
     P.push([Math.round(p), money(dval(d))+' at '+dealProb(d)+'%']);
-    const q = quoteAge(d);
-    // Version 10.2 (BD-only role): Ops follows up quotes, so quote age counts for less; the rep's early-stage work counts for more.
+    // Version 10.3: once a deal is with Operations, quote age adds nothing; the deal stays quiet until its status passes 7 days.
+    const q = withOps(d) ? null : quoteAge(d);
     if(q) P.push([q.age <= 7 ? 2 : q.age <= 30 ? 5 : 3, 'quote '+q.age+' day'+(q.age === 1 ? '' : 's')+' old']);
     const SB = HEAT_STAGE[d.stage]; if(SB) P.push([SB[0], SB[1]]);
-    if(withOps(d)){ const n = opsDays(d) || 0; P.push(n > OPS_DAYS ? [10, 'with Ops '+n+' days, check in'] : [-8, 'Ops has it ('+n+' day'+(n === 1 ? '' : 's')+')']); }
+    if(withOps(d)){ const o = opsClock(d); P.push(o.late ? [10, o.flag.toLowerCase()+' ('+o.n+' days)'] : [-8, 'Operations has it ('+OPS_STATUS[d.stage].toLowerCase()+')']); }
     const m = marginOf(d);
     if(m != null && m < MARGIN_MIN) P.push([-10, 'margin '+m+'%']); else P.push([5, 'counts toward goal']);
   } else if(relOf(a) === 'Customer') P.push([5, 'existing customer']);
@@ -79,7 +79,7 @@ function lastTouch(aid){ const l = IX.logs.get(aid); return l && l.length ? l[0]
 function dealHealth(d){
   if(d.status !== 'open') return { warn:false, label:'' };
   const acts = IX.openAll.get(d.account) || [], st = staleInfo(d);
-  if(withOps(d)){ const n = opsDays(d) || 0; return n > OPS_DAYS ? { warn:true, label:'With Ops '+n+' days · check in' } : { warn:false, label:'With Ops '+n+' day'+(n === 1 ? '' : 's')+(d.opsOwner ? ' · '+d.opsOwner : '') }; }
+  if(withOps(d)){ const o = opsClock(d); return o.late ? { warn:true, ops:true, label:o.flag+' · '+o.n+' days' } : { warn:false, ops:true, label:OPS_STATUS[d.stage]+' · '+o.n+' day'+(o.n === 1 ? '' : 's')+(d.opsOwner ? ' · '+d.opsOwner : '') }; }
   if(st) return { warn:true, label:'Quote '+st.age+' days'+(acts.length ? '' : ' · no next action') };
   if(!acts.length) return { warn:true, label:'No next action' };
   const nx = acts.slice().sort((p,q) => (p.due||'9').localeCompare(q.due||'9'))[0];
@@ -92,7 +92,7 @@ function stageChip(d){
 }
 function dealCard(d){
   const h = dealHealth(d), nxa = d.status === 'open' ? nextFor(d) : null;
-  return '<article class="dcard'+(h.warn ? ' warn' : '')+'" draggable="true" data-deal="'+esc(d.id)+'" tabindex="0" aria-label="'+esc((d.title||'Deal')+', '+accName(d))+'">'
+  return '<article class="dcard'+(h.warn ? ' warn' : '')+(h.ops ? ' ops s-'+esc(d.stage) : '')+'" draggable="true" data-deal="'+esc(d.id)+'" tabindex="0" aria-label="'+esc((d.title||'Deal')+', '+accName(d))+'">'
     + '<div class="t">'+esc(d.title || 'Deal')+'</div><div class="a">'+esc(accName(d))+'</div>'
     + '<div class="r"><b>'+money(dval(d))+'</b>'+(marginOf(d) != null ? '<span class="mg'+(marginOf(d) < MARGIN_MIN ? ' bad' : '')+'">'+marginOf(d)+'% mgn</span>' : '')+'<span>'+dealProb(d)+'%</span></div>'
     + '<div class="m">'+(nxa ? flameHtml(nxa, false) : '')+(d.expectedClose ? '<span class="chip">Close '+dayMD(d.expectedClose)+'</span>' : '')+'<span class="nx'+(h.warn ? ' bad' : '')+'">'+esc(h.label)+'</span></div></article>';
@@ -104,7 +104,7 @@ function pDeals(){
   const open = S.deals.filter(d => d.status === 'open');
   const won = S.deals.filter(d => d.status === 'won'), lost = S.deals.filter(d => d.status === 'lost');
   const attn = open.filter(d => dealHealth(d).warn);
-  let html = '<div class="head"><div><h1>Deals</h1><p class="sub">'+open.length+' open · '+money(dsum(open))+' · weighted '+money(wsum(open))+'</p></div><div class="row"><button class="btn ghost" type="button" data-a="ops-open">With Ops report · '+open.filter(withOps).length+'</button><button class="btn" type="button" data-a="deal-new">'+ic('plus')+'New deal</button></div></div>';
+  let html = '<div class="head"><div><h1>Deals</h1><p class="sub">'+open.length+' open · '+money(dsum(open))+' · weighted '+money(wsum(open))+'</p></div><div class="row"><button class="btn ghost" type="button" data-a="ops-open">Operations report · '+open.filter(withOps).length+'</button><button class="btn" type="button" data-a="deal-new">'+ic('plus')+'New deal</button></div></div>';
   html += '<div class="subtabs" role="tablist">'+[['open','Pipeline',open.length],['won','Won',won.length],['lost','Lost',lost.length]].map(([k,l,n]) => '<button type="button" role="tab" data-dtab="'+k+'" aria-selected="'+(D.tab===k)+'">'+l+' <span class="muted">'+n+'</span></button>').join('')+'</div>';
   html += '<div class="atool"><label class="fld grow"><span class="sr">Search deals</span><input class="inp" type="search" id="deal-q" value="'+esc(D.q)+'" placeholder="Account or deal name" autocomplete="off"></label>'
     + '<label class="fld"><span class="sr">Service</span><select class="inp" data-bind="D.service" data-rerender="1">'+[['all','All services']].concat(SERVICES.map(s => [s, s])).map(([v,l]) => '<option value="'+esc(v)+'"'+(D.service===v?' selected':'')+'>'+esc(l)+'</option>').join('')+'</select></label>'
@@ -123,9 +123,15 @@ function pDeals(){
   if(D.attn) list = list.filter(d => dealHealth(d).warn);
   const stages = D.stage ? STAGES.filter(s => s[0] === D.stage) : STAGES;
   const sortD = (a, b) => (a.expectedClose||'9999').localeCompare(b.expectedClose||'9999') || dval(b) - dval(a);
-  html += '<div class="board'+(D.stage ? ' one' : '')+'">'+stages.map(([k, l]) => {
-    const cards = list.filter(d => d.stage === k).sort(sortD);
-    return '<section class="col" aria-label="'+esc(l)+'"><header><b>'+esc(l)+'</b><span>'+cards.length+' · '+moneyK(dsum(cards))+'</span></header><div class="col-b" data-drop="'+k+'">'
+  // Two phases: the rep's stages, then the Operations stages under one label (desktop: a band over the columns; phone: a heading before them).
+  const grpOf = (k) => OPS_STAGES.includes(k) ? 'ops' : 'rep';
+  const opsN = list.filter(withOps), grpHead = (g) => g === 'ops'
+    ? '<div class="bgrp g-ops"><b>Operations</b><span>'+opsN.length+' · '+moneyK(dsum(opsN))+'</span>'+iIcon('Operations is working these deals. You track them and send the Operations report.')+'</div>'
+    : '<div class="bgrp g-rep"><b>Your stages</b></div>';
+  html += '<div class="board'+(D.stage ? ' one' : '')+'">'+stages.map(([k, l], i) => {
+    const cards = list.filter(d => d.stage === k).sort(sortD), g = grpOf(k);
+    return (!D.stage && (i === 0 || grpOf(stages[i - 1][0]) !== g) ? grpHead(g) : '')
+      + '<section class="col c-'+g+' s-'+k+'" aria-label="'+esc(l)+'"><header><b>'+esc(l)+'</b><span>'+cards.length+' · '+moneyK(dsum(cards))+'</span></header><div class="col-b" data-drop="'+k+'">'
       + (cards.length ? cards.map(dealCard).join('') : '<div class="col-empty">Drop a deal here</div>')+'</div></section>';
   }).join('')+'</div>';
   if(!open.length) html += '<div class="empty"><b>No open deals yet.</b> Add one with New deal, or log “Estimate sent” on an account and add it to the pipeline from there.</div>';
@@ -133,10 +139,10 @@ function pDeals(){
 }
 function handoffFields(d, bind, v){
   const owners = opsOwners(), cur = d.opsOwner || '', list = cur && !owners.includes(cur) ? owners.concat([cur]) : owners;
-  return '<div class="fld w2 hoff"><span class="lbl">Handoff to Ops'+(withOps(d) ? ' · '+(opsDays(d) || 0)+' days with Ops' : '')+'</span></div>'
-    + '<label class="fld'+(d.stage === 'handoff' && !cur ? ' miss' : '')+'"><span>Ops owner</span><select class="inp" '+bind('opsOwner')+'><option value="">— Pick —</option>'+list.map(o => '<option'+(cur===o?' selected':'')+'>'+esc(o)+'</option>').join('')+'</select></label>'
+  return '<div class="fld w2 hoff"><span class="lbl">Operations'+(withOps(d) ? ' · '+OPS_STATUS[d.stage]+' · '+opsClock(d).n+' days' : '')+'</span></div>'
+    + '<label class="fld'+(d.stage === 'handoff' && !cur ? ' miss' : '')+'"><span>Operations owner</span><select class="inp" '+bind('opsOwner')+'><option value="">— Pick —</option>'+list.map(o => '<option'+(cur===o?' selected':'')+'>'+esc(o)+'</option>').join('')+'</select></label>'
     + '<label class="fld"><span>Handed on</span><input class="inp" type="date" '+bind('handoffDate')+' value="'+v('handoffDate')+'"></label>'
-    + '<label class="fld w2'+(d.stage === 'handoff' && !d.handoffNote ? ' miss' : '')+'"><span>Handoff note '+iIcon('What you learned in discovery, who the contact is and what happens next. It goes on the With Ops report.')+'</span><textarea class="inp" rows="3" style="min-height:70px" '+bind('handoffNote')+' placeholder="Scope, site, contact, timing, anything Ops needs to quote it">'+v('handoffNote')+'</textarea></label>';
+    + '<label class="fld w2'+(d.stage === 'handoff' && !d.handoffNote ? ' miss' : '')+'"><span>Handoff note '+iIcon('What you learned in discovery, who the contact is and what happens next. It goes on the Operations report.')+'</span><textarea class="inp" rows="3" style="min-height:70px" '+bind('handoffNote')+' placeholder="Scope, site, contact, timing, anything Operations needs to quote it">'+v('handoffNote')+'</textarea></label>';
 }
 function dealFieldsHtml(d, isNew){
   const v = (k) => esc(d[k] == null ? '' : d[k]);
@@ -154,7 +160,7 @@ function dealFieldsHtml(d, isNew){
     + '<label class="fld"><span>Service</span><select class="inp" '+bind('service')+'><option value="">—</option>'+SERVICES.map(s => '<option'+(d.service===s?' selected':'')+'>'+esc(s)+'</option>').join('')+'</select></label>'
     + '<label class="fld"><span>ST project #</span><input class="inp mono" '+bind('stProject')+' value="'+v('stProject')+'" autocomplete="off"></label>'
     + '<label class="fld"><span>Lead source</span><select class="inp" '+bind('leadSource')+'><option value="">—</option>'+LEAD_SOURCES.map(s => '<option'+(d.leadSource===s?' selected':'')+'>'+esc(s)+'</option>').join('')+'</select></label>'
-    + (d.stage === 'handoff' || d.opsOwner || d.handoffNote ? handoffFields(d, bind, v) : '')
+    + (withOps(d) || d.opsOwner || d.handoffNote ? handoffFields(d, bind, v) : '')
     + '<label class="fld w2"><span>Notes</span><textarea class="inp" rows="2" style="min-height:52px" '+bind('notes')+'>'+v('notes')+'</textarea></label>'
     + '</div>';
 }
@@ -203,14 +209,14 @@ function dealsPanel(a){
     + '</section>';
 }
 function handoffPromptCard(a, p, b){
-  return '<section class="panel dprompt"><div class="ph"><h2>'+ic('estimate')+'Handed to Ops. Track it as a deal?</h2></div><div class="dfields">'
+  return '<section class="panel dprompt"><div class="ph"><h2>'+ic('estimate')+'Handed to Operations. Track it as a deal?</h2></div><div class="dfields">'
     + '<label class="fld w2 req"><span>Deal name <b>*</b></span><input class="inp" '+b('title')+' value="'+esc(p.title||'')+'" placeholder="What’s the job?"></label>'
     + '<label class="fld"><span>Rough value ($)</span><input class="inp mono" inputmode="decimal" '+b('value')+' value="'+esc(p.value||'')+'" placeholder="Leave blank if unknown"></label>'
     + '<label class="fld"><span>Service</span><select class="inp" '+b('service')+'><option value="">—</option>'+SERVICES.map(s => '<option'+(p.service===s?' selected':'')+'>'+esc(s)+'</option>').join('')+'</select></label>'
-    + '<label class="fld req"><span>Ops owner <b>*</b></span><select class="inp" '+b('owner')+'><option value="">— Pick —</option>'+opsOwners().map(o => '<option'+(p.owner===o?' selected':'')+'>'+esc(o)+'</option>').join('')+'</select></label>'
+    + '<label class="fld req"><span>Operations owner <b>*</b></span><select class="inp" '+b('owner')+'><option value="">— Pick —</option>'+opsOwners().map(o => '<option'+(p.owner===o?' selected':'')+'>'+esc(o)+'</option>').join('')+'</select></label>'
     + '<label class="fld"><span>Lead source</span><select class="inp" '+b('source')+'><option value="">—</option>'+LEAD_SOURCES.map(s => '<option'+(p.source===s?' selected':'')+'>'+esc(s)+'</option>').join('')+'</select></label>'
     + '<label class="fld w2"><span>Handoff note</span><textarea class="inp" rows="3" '+b('note')+' placeholder="Scope, site, contact, timing">'+esc(p.note||'')+'</textarea></label>'
-    + '</div><div class="row" style="justify-content:flex-end"><button class="btn quiet" type="button" data-a="dp-skip" data-id="'+esc(a.id)+'">Skip</button><button class="btn" type="button" data-a="dp-save" data-id="'+esc(a.id)+'">Add as Handed to Ops</button></div></section>';
+    + '</div><div class="row" style="justify-content:flex-end"><button class="btn quiet" type="button" data-a="dp-skip" data-id="'+esc(a.id)+'">Skip</button><button class="btn" type="button" data-a="dp-save" data-id="'+esc(a.id)+'">Add as Handed to Operations</button></div></section>';
 }
 function dealPromptCard(a){
   const p = ui.dealPrompt[a.id]; if(!p) return '';
@@ -278,7 +284,7 @@ async function setStage(id, stage, note){
   if(d.probAuto !== false) data.probability = STAGE_PROB[stage];
   if(d.status !== 'open'){ Object.assign(data, { status:'open', wonDate:'', lostDate:'', closedDate:'' }); }
   if(stage === 'handoff'){ data.handoffDate = day; if(note && !d.handoffNote) data.handoffNote = String(note).trim(); }
-  const ok = await w(() => upd('deals', id, data), stage === 'handoff' ? 'Handed to Ops · add the Ops owner and handoff note' : 'Moved to '+STAGE_LABEL[stage]);
+  const ok = await w(() => upd('deals', id, data), stage === 'handoff' ? 'Handed to Operations · add the owner and handoff note' : 'Moved to '+STAGE_LABEL[stage]);
   if(ok && stage === 'handoff' && (!d.opsOwner || !(d.handoffNote || data.handoffNote))) ui.deal = { id };
   if(ok) render(true);
 }
@@ -320,12 +326,12 @@ async function saveDealPrompt(aid){
     const v = parseMoney(p.value);
     if(!String(p.title||'').trim()){ toast('Give the deal a name.'); return; }
     if(Number.isNaN(v)){ toast('Enter a dollar amount, or leave it blank.'); return; }
-    if(!p.owner){ toast('Pick the Ops owner.'); return; }
+    if(!p.owner){ toast('Pick the Operations owner.'); return; }
     const id = await createDeal({ account:aid, title:p.title, value:v || 0, stage:'handoff', service:p.service, opsOwner:p.owner, handoffNote:p.note, leadSource:p.source }, {});
     if(!id) return;
     if(p.xid) await w(() => upd('actions', p.xid, { deal:id }));
     if(ui.next[aid]) ui.next[aid].deal = id;
-    delete ui.dealPrompt[aid]; toast('Added as Handed to Ops'); render(true); return;
+    delete ui.dealPrompt[aid]; toast('Added as Handed to Operations'); render(true); return;
   }
   const val = parseMoney(p.value), mg = parseMargin(p.margin);
   if(!(val > 0)){ toast('Enter the dollar value first.'); return; }

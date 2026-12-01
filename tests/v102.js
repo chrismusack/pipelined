@@ -1,4 +1,4 @@
-// Version 10.2: Handed to Ops stage, With Ops report, lead source, BD numbers, AI email type, edit-to-Visit route date, heat.
+// Version 10.2 (names as of 10.3): Handed to Operations stage, Operations report, lead source, BD numbers, AI email type, edit-to-Visit route date, heat.
 const { chromium, devices } = require('playwright');
 const U = 'file://' + __dirname + '/out/today.html#';   // clock fixed at 2026-11-15
 let pass = 0, fail = 0;
@@ -14,7 +14,7 @@ const ok = (c, l, x) => { if (c) { pass++; console.log('PASS', l); } else { fail
   // 1. Deals board has the new column
   await p.goto(U + 'deals'); await p.waitForTimeout(600);
   const cols = await p.$$eval('.board .col header b', e => e.map(x => x.textContent));
-  ok(cols.length === 6 && cols[3] === 'Handed to Ops', 'board has 6 stages with Handed to Ops 4th', cols);
+  ok(cols.length === 6 && cols[3] === 'Handed to Operations' && cols[5] === 'Follow-up', 'board has 6 stages with Handed to Operations 4th', cols);
   ok(await p.isVisible('[data-a="ops-open"]'), 'With Ops report button on Deals');
 
   // 2. Log "Handed to Ops" on an account with one open deal (Shawneetown, lead)
@@ -53,14 +53,14 @@ const ok = (c, l, x) => { if (c) { pass++; console.log('PASS', l); } else { fail
   // 4. With Ops report
   await p.goto(U + 'deals'); await p.waitForTimeout(500);
   await p.click('[data-a="ops-open"]'); await p.waitForTimeout(300);
-  const rows = await p.$$eval('.dsheet .opstbl tbody tr', e => e.map(x => x.innerText.replace(/\s+/g, ' ')));
-  ok(rows.length === 2 && /Shawneetown/.test(rows.join(' ')) && /Curtis Palmer/.test(rows.join(' ')), 'report lists both deals with Ops', rows);
+  const rows = await p.$$eval('.dsheet .opstbl tbody tr[data-deal]', e => e.map(x => x.innerText.replace(/\s+/g, ' ')));
+  ok(rows.length >= 2 && /Shawneetown/.test(rows.join(' ')) && /Curtis Palmer/.test(rows.join(' ')), 'report lists both handed-off deals', rows.length);
   await p.click('.dsheet [data-a="ops-copy"]'); await p.waitForTimeout(200);
   const clip = await p.evaluate(() => window.__CLIP__);
-  ok(/^With Ops as of/.test(clip) && /City of Shawneetown/.test(clip) && /Ops owner: Municipal & Trenchless Team Lead/.test(clip) && /Handoff note: Walked the lagoon/.test(clip) && /Contact:/.test(clip), 'Copy for email has account, owner, note and contact', clip.slice(0, 400));
+  ok(/^Operations report as of/.test(clip) && /WAITING ON ESTIMATE/.test(clip) && /City of Shawneetown/.test(clip) && /Owner: Municipal & Trenchless Team Lead/.test(clip) && /Handoff note: Walked the lagoon/.test(clip) && /Contact:/.test(clip), 'Copy for email has account, owner, note and contact', clip.slice(0, 400));
   await p.selectOption('.dsheet select[data-bind="opsRep.owner"]', 'Underground Team Lead'); await p.waitForTimeout(200);
-  ok((await p.$$('.dsheet .opstbl tbody tr')).length === 1, 'owner filter narrows the report');
-  await p.click('.dsheet [data-a="ops-owners-edit"]'); await p.fill('.dsheet textarea[data-bind="opsRep.ownersText"]', 'Director of Field Ops\nUnderground Team Lead\nPlumbing Service Manager');
+  ok((await p.$$('.dsheet .opstbl tbody tr[data-deal]')).length === 1, 'owner filter narrows the report');
+  await p.click('.dsheet [data-a="ops-owners-edit"]'); await p.fill('.dsheet textarea[data-bind="opsRep.ownersText"]', 'Director of Field Operations\nUnderground Team Lead\nPlumbing Service Manager');
   await p.click('.dsheet [data-a="ops-owners-save"]'); await p.waitForTimeout(300);
   const st = await doc('system', 'settings');
   ok(st && Array.isArray(st.opsOwners) && st.opsOwners.includes('Plumbing Service Manager'), 'Ops owner list saved to settings', st && st.opsOwners);
@@ -69,16 +69,16 @@ const ok = (c, l, x) => { if (c) { pass++; console.log('PASS', l); } else { fail
 
   // 5. Deal card health and heat
   const card = await p.$eval('.dcard[data-deal="deal-city-of-shawneetown"] .nx', e => e.textContent).catch(() => '');
-  ok(/With Ops 0 days/.test(card), 'deal card shows days with Ops', card);
+  ok(/Waiting on estimate · 0 days/.test(card), 'deal card shows the Operations status', card);
   await p.selectOption('select[data-bind="D.source"]', 'Dormant revival'); await p.waitForTimeout(300);
   ok((await p.$$('.dcard')).length === 1, 'Deals filter by lead source');
 
   // 6. Dashboard: BD numbers, With Ops card, lead source card
   await p.goto(U + 'dashboard'); await p.waitForTimeout(500);
   const bn = await p.$$eval('.bdnums .bn span', e => e.map(x => x.textContent));
-  ok(bn.join('|') === 'Handoffs to Ops|New accounts|Discovery conversations|Site visits walked', 'BD numbers section', bn);
+  ok(bn.join('|') === 'Handoffs to Operations|New accounts|Discovery conversations|Site visits walked', 'BD numbers section', bn);
   ok(/^2$/.test(await p.$eval('.bdnums .bn.bnhi b', e => e.textContent)), 'handoffs counted (2 this week)');
-  ok(await p.isVisible('.opscard [data-a="ops-open"]') && await p.isVisible('text=By lead source'), 'With Ops and lead source cards');
+  ok(await p.isVisible('.opscard [data-a="ops-open"]') && await p.isVisible('text=By lead source'), 'Operations and lead source cards');
 
   // 7. AI email as a Next type
   await p.goto(U + 'acct-city-of-huntingburg'); await p.waitForTimeout(500);

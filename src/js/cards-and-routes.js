@@ -7,7 +7,7 @@ const STATUSES = ['Protect','Reactivate','Watch','Cold'];
 const FREQ_LABEL = { 1:'Every run', 2:'Every 2nd run', 3:'Every 3rd run' };
 const RUN_RES = ['dropin','discussion','meeting','meetingheld','noanswer','estimatesent','won','lost'];
 const AC_RES = ['voicemail','noanswer','discussion','emailed','meeting','meetingheld','dropin','handedoff','estimatesent','won','lost'];
-const RES_SHORT = { voicemail:'Voicemail', noanswer:'No answer', dropin:'Dropped in', meeting:'Meeting set', discussion:'Discussion', emailed:'Emailed', estimatesent:'Estimate sent', meetingheld:'Meeting held', handedoff:'Handed to Ops', won:'Won', lost:'Lost' };
+const RES_SHORT = { voicemail:'Voicemail', noanswer:'No answer', dropin:'Dropped in', meeting:'Meeting set', discussion:'Discussion', emailed:'Emailed', estimatesent:'Estimate sent', meetingheld:'Meeting held', handedoff:'Handed to Operations', won:'Won', lost:'Lost' };
 const NTYPES = [['call','Call'],['email','Email'],['visit','Visit'],['paperwork','Paperwork'],['autodraft','AI email']];
 const isAIT = (f) => f && f.ntype === 'autodraft';
 const nDue = (f) => isAIT(f) ? '' : f.ndue;

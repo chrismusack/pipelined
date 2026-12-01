@@ -235,7 +235,7 @@ document.addEventListener('click', async (e) => {
     if(a === 'deal-close'){ ui.deal = null; ui.dealForm = null; render(true); return; }
     if(a === 'ops-open'){ ui.opsRep = { owner:'all', edit:false, ownersText:null }; ui.deal = null; render(true); return; }
     if(a === 'ops-close'){ ui.opsRep = null; render(true); return; }
-    if(a === 'ops-copy'){ copyVal(opsText(ui.opsRep && ui.opsRep.owner), 'With Ops report'); return; }
+    if(a === 'ops-copy'){ copyVal(opsText(ui.opsRep && ui.opsRep.owner), 'Operations report'); return; }
     if(a === 'ops-pdf'){ const o = ui.opsRep && ui.opsRep.owner; await savePdf(() => buildOpsPdf(o), opsFileName(o)); return; }
     if(a === 'ops-owners-edit'){ ui.opsRep.edit = true; ui.opsRep.ownersText = opsOwners().join('\n'); render(true); return; }
     if(a === 'ops-owners-cancel'){ ui.opsRep.edit = false; ui.opsRep.ownersText = null; render(true); return; }

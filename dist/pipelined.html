@@ -1064,15 +1064,14 @@ textarea.inp.sm{min-height:36px;resize:vertical;line-height:1.4}
   .dsheet .tchips .inp.sm{width:auto;flex:1 1 140px}
 }
 
-/* ---- Version 10.2: Handed to Ops, With Ops report, lead source, BD numbers ---- */
+/* ---- Version 10.2: Handed to Operations, Operations report, lead source, BD numbers ---- */
 .board{grid-template-columns:repeat(6,minmax(180px,1fr))}
-.chip.stg.s-handoff{background:#4A2A10;color:#FFB066}
 .dsheet.wide{width:min(980px,100vw)}
 .oprow{flex-wrap:wrap;gap:8px;align-items:center}
 .oprow .fld{min-width:200px}
 .opstbl td{vertical-align:top}
 .opstbl td.desc{min-width:180px;max-width:320px;white-space:normal}
-.hoff .lbl{color:#FFB066}
+.hoff .lbl{color:var(--c-op1,#B39DFF)}
 .dfields .fld.miss .inp{border-color:#FFB066}
 .nxbox .sg3{grid-template-columns:repeat(5,minmax(0,1fr))}
 .bdnums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
@@ -1096,6 +1095,60 @@ textarea.inp.sm{min-height:36px;resize:vertical;line-height:1.4}
   .msel-w,.msel{min-width:0;max-width:100%}
   .msel span{min-width:0}
   .fld{min-width:0}
+}
+
+/* ---- Version 10.3: two phases on the Deals board (yours / Operations) and subtle status colors ----
+   Blue = your stages. Operations statuses: violet = waiting on estimate, teal = estimate sent, green = in follow-up.
+   Red/amber stay reserved for problems (late, missing). */
+:root{
+  --c-rep:#4DB8FF; --c-rep-s:rgba(0,153,255,.10);
+  --c-op1:#B39DFF; --c-op1-s:rgba(179,157,255,.12);
+  --c-op2:#3FD0C9; --c-op2-s:rgba(63,208,201,.11);
+  --c-op3:#8FD694; --c-op3-s:rgba(143,214,148,.11);
+}
+.chip.stg.s-handoff{background:var(--c-op1-s);color:var(--c-op1)}
+.chip.stg.s-estimate{background:var(--c-op2-s);color:var(--c-op2)}
+.chip.stg.s-negotiating{background:var(--c-op3-s);color:var(--c-op3)}
+/* Deals board: six columns fit a laptop screen; a label band over each phase, a colored top edge on each column */
+@media (min-width:901px){.board{grid-template-columns:repeat(6,minmax(170px,1fr))}}
+.board .bgrp{grid-row:1;display:flex;align-items:center;gap:8px;padding:0 4px 6px;border-bottom:2px solid var(--c-rep);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);min-width:0}
+.board .bgrp.g-rep{grid-column:1 / span 3}
+.board .bgrp.g-ops{grid-column:4 / span 3;color:var(--ink);border-bottom-color:var(--c-op1);border-image:linear-gradient(90deg,var(--c-op1),var(--c-op2),var(--c-op3)) 1}
+.board .bgrp span{font:600 12px var(--f-mono);color:var(--muted);letter-spacing:0;text-transform:none}
+.board .bgrp .info{margin-left:auto}
+.col.c-rep{border-top:2px solid var(--c-rep)}
+.col.s-handoff{border-top:2px solid var(--c-op1);background:linear-gradient(var(--c-op1-s),transparent 140px),var(--surface-2)}
+.col.s-estimate{border-top:2px solid var(--c-op2);background:linear-gradient(var(--c-op2-s),transparent 140px),var(--surface-2)}
+.col.s-negotiating{border-top:2px solid var(--c-op3);background:linear-gradient(var(--c-op3-s),transparent 140px),var(--surface-2)}
+.dcard.ops.s-handoff:not(.warn) .nx{color:var(--c-op1)}
+.dcard.ops.s-estimate:not(.warn) .nx{color:var(--c-op2)}
+.dcard.ops.s-negotiating:not(.warn) .nx{color:var(--c-op3)}
+/* Operations report */
+.opstbl .oflag{color:var(--warn);font-weight:600}
+.opsleg{display:flex;flex-wrap:wrap;gap:6px}
+.opstbl tr.grp td{padding:8px 12px;font-size:13px;border-bottom:1px solid var(--line)}
+.opstbl tr.grp.g-handoff td{background:var(--c-op1-s);color:var(--c-op1)}
+.opstbl tr.grp.g-estimate td{background:var(--c-op2-s);color:var(--c-op2)}
+.opstbl tr.grp.g-negotiating td{background:var(--c-op3-s);color:var(--c-op3)}
+.opstbl tr.grp td b{color:inherit}
+.opstbl tr.og-handoff td:first-child{box-shadow:inset 3px 0 0 var(--c-op1)}
+.opstbl tr.og-estimate td:first-child{box-shadow:inset 3px 0 0 var(--c-op2)}
+.opstbl tr.og-negotiating td:first-child{box-shadow:inset 3px 0 0 var(--c-op3)}
+/* Dashboard Operations card */
+.opsstl{display:grid;gap:6px}
+.opsst{display:grid;grid-template-columns:8px minmax(0,1fr) auto auto;gap:10px;align-items:center;font-size:13.5px}
+.opsst .dot{width:8px;height:8px;border-radius:50%}
+.opsst.s-handoff .dot{background:var(--c-op1)} .opsst.s-estimate .dot{background:var(--c-op2)} .opsst.s-negotiating .dot{background:var(--c-op3)}
+.opsst .mono{color:var(--muted);font-size:12.5px}
+@media (max-width:900px){
+  .board .bgrp,.board .bgrp.g-rep,.board .bgrp.g-ops{grid-column:auto;grid-row:auto;margin-top:6px}
+  .opstbl tr.grp td > div{text-align:left}
+  .tbl-wrap.stk tbody tr.grp{padding:6px 12px;margin-top:12px}
+  .tbl-wrap.stk tbody tr.grp td{background:transparent;padding:0}
+  .tbl-wrap.stk tbody tr.grp.g-handoff{background:var(--c-op1-s)} .tbl-wrap.stk tbody tr.grp.g-estimate{background:var(--c-op2-s)} .tbl-wrap.stk tbody tr.grp.g-negotiating{background:var(--c-op3-s)}
+  .opstbl tr.og-handoff,.opstbl tr.og-estimate,.opstbl tr.og-negotiating{border-left:3px solid transparent}
+  .opstbl tr.og-handoff{border-left-color:var(--c-op1)} .opstbl tr.og-estimate{border-left-color:var(--c-op2)} .opstbl tr.og-negotiating{border-left-color:var(--c-op3)}
+  .opstbl tr[class^="og-"] td:first-child{box-shadow:none}
 }
 
 </style>
@@ -1154,13 +1207,13 @@ const TYPES_PICK = Object.keys(TYPES).filter(k => k !== 'estimate');
 const typeOpts = (cur) => (cur === 'estimate' ? Object.keys(TYPES) : TYPES_PICK).map(k => '<option value="'+k+'"'+(cur===k?' selected':'')+'>'+TYPES[k]+'</option>').join('');
 const RESULTS = {
   voicemail:'Left voicemail', noanswer:'No answer', dropin:'Dropped in', meeting:'Set meeting', discussion:'Discussion',
-  emailed:'Sent email', estimatesent:'Estimate sent', meetingheld:'Meeting / site visit held', handedoff:'Handed to Ops', won:'Won', lost:'Lost / not interested'
+  emailed:'Sent email', estimatesent:'Estimate sent', meetingheld:'Meeting / site visit held', handedoff:'Handed to Operations', won:'Won', lost:'Lost / not interested'
 };
 const QUIET = { voicemail:1, noanswer:1 };
 const NEXT = { // suggested next action after a result
   voicemail:{days:2, desc:'Call again'}, noanswer:{days:1, desc:'Call again'}, dropin:{type:'call', days:5, desc:'Follow up after drop-in'},
   meeting:{type:'visit', desc:'Meeting / site visit'}, discussion:{days:5, desc:'Follow up'}, emailed:{type:'call', days:3, desc:'Follow up on email'},
-  estimatesent:{type:'call', days:3, desc:'Follow up on estimate'}, meetingheld:{type:'call', days:2, desc:'Hand off to Ops for the estimate'}, handedoff:{type:'call', days:7, desc:'Check in with Ops on the estimate'},
+  estimatesent:{type:'call', days:7, desc:'Check in with Operations on the estimate follow-up'}, meetingheld:{type:'call', days:2, desc:'Hand off to Operations for the estimate'}, handedoff:{type:'call', days:7, desc:'Check in with Operations on the estimate'},
   won:{type:'call', days:30, desc:'Check in after the job'}, lost:{type:'call', days:90, desc:'Check back in'}
 };
 const ACCT_TYPES = { customer:'Customer', vendor:'Vendor', expert:'Industry Expert' };
@@ -1618,18 +1671,29 @@ function reqLine(r, kind){
 }
 
 // ---------- DEALS ----------
-const STAGES = [['lead','Lead',10],['qualified','Contacted / qualified',20],['scoping','Site visit / scoping',40],['handoff','Handed to Ops',45],['estimate','Estimate sent',50],['negotiating','Negotiating / follow-up',70]];
+const STAGES = [['lead','Lead',10],['qualified','Contacted / qualified',20],['scoping','Site visit / scoping',40],['handoff','Handed to Operations',45],['estimate','Estimate sent',50],['negotiating','Follow-up',70]];
 const STAGE_IX = Object.fromEntries(STAGES.map((s, i) => [s[0], i]));
 const STAGE_LABEL = Object.fromEntries(STAGES.map(s => [s[0], s[1]]));
 const STAGE_PROB = Object.fromEntries(STAGES.map(s => [s[0], s[2]]));
 const SERVICES = ['Municipal','Trenchless','Underground','Hauling / Plant'];
 const STALE_DAYS = 7; // Ryan's rule: an open quote older than 7 days needs a next step
-const OPS_DAYS = 7;   // a deal with Ops longer than this gets a check-in flag
-const OPS_OWNERS_DEFAULT = ['Director of Field Ops','Municipal & Trenchless Team Lead','Underground Team Lead'];
+const OPS_DAYS = 7;   // an Operations status older than this gets one check-in flag
+const OPS_OWNERS_DEFAULT = ['Director of Field Operations','Municipal & Trenchless Team Lead','Underground Team Lead'];
 const opsOwners = () => { const l = S.settings && Array.isArray(S.settings.opsOwners) ? S.settings.opsOwners.map(s => String(s).trim()).filter(Boolean) : []; return l.length ? l : OPS_OWNERS_DEFAULT; };
-const withOps = (d) => !!d && d.status === 'open' && d.stage === 'handoff';
+// Version 10.3: two phases. The rep works Lead → Site visit; from Handed to Operations on, Operations works the deal and the rep tracks it.
+const REP_STAGES = ['lead','qualified','scoping'];
+const OPS_STAGES = ['handoff','estimate','negotiating'];
+const OPS_STATUS = { handoff:'Waiting on estimate', estimate:'Estimate sent', negotiating:'In follow-up' };
+const withOps = (d) => !!d && d.status === 'open' && OPS_STAGES.includes(d.stage);
 const opsSince = (d) => d.handoffDate || d.stageDate || '';
 const opsDays = (d) => withOps(d) ? daysSince(opsSince(d)) : null;
+// The clock for the deal's current Operations status: days since handoff while waiting, days since the estimate once it's out.
+function opsClock(d){
+  if(!withOps(d)) return null;
+  if(d.stage === 'handoff'){ const n = Math.max(0, daysSince(opsSince(d)) || 0); return { n, from:opsSince(d), what:'Handed', late:n > OPS_DAYS, flag:'No estimate yet · check in' }; }
+  const q = quoteAge(d), from = q ? q.sent : (d.stageDate || ''), n = Math.max(0, q ? q.age : (daysSince(from) || 0));
+  return { n, from, what:'Estimate', late:n > OPS_DAYS, flag:'Operations follow-up due' };
+}
 const LEAD_SOURCES = ['Dormant revival','Cross-division','Bid','Funding list','Route','Referral','Inbound','Other'];
 // When the quote went out: latest Estimate sent event, else when the deal reached its stage.
 function quoteAge(d){
@@ -1662,11 +1726,11 @@ function heatCalc(x){
     if(c.n < 5) p = c.mx ? 40 * e / c.mx : 0;
     else { let lo = 0, eq = 0; for(const v of c.vals){ if(v < e) lo++; else if(v === e) eq++; } p = 40 * (lo + eq / 2) / c.n; }
     P.push([Math.round(p), money(dval(d))+' at '+dealProb(d)+'%']);
-    const q = quoteAge(d);
-    // Version 10.2 (BD-only role): Ops follows up quotes, so quote age counts for less; the rep's early-stage work counts for more.
+    // Version 10.3: once a deal is with Operations, quote age adds nothing; the deal stays quiet until its status passes 7 days.
+    const q = withOps(d) ? null : quoteAge(d);
     if(q) P.push([q.age <= 7 ? 2 : q.age <= 30 ? 5 : 3, 'quote '+q.age+' day'+(q.age === 1 ? '' : 's')+' old']);
     const SB = HEAT_STAGE[d.stage]; if(SB) P.push([SB[0], SB[1]]);
-    if(withOps(d)){ const n = opsDays(d) || 0; P.push(n > OPS_DAYS ? [10, 'with Ops '+n+' days, check in'] : [-8, 'Ops has it ('+n+' day'+(n === 1 ? '' : 's')+')']); }
+    if(withOps(d)){ const o = opsClock(d); P.push(o.late ? [10, o.flag.toLowerCase()+' ('+o.n+' days)'] : [-8, 'Operations has it ('+OPS_STATUS[d.stage].toLowerCase()+')']); }
     const m = marginOf(d);
     if(m != null && m < MARGIN_MIN) P.push([-10, 'margin '+m+'%']); else P.push([5, 'counts toward goal']);
   } else if(relOf(a) === 'Customer') P.push([5, 'existing customer']);
@@ -1718,7 +1782,7 @@ function lastTouch(aid){ const l = IX.logs.get(aid); return l && l.length ? l[0]
 function dealHealth(d){
   if(d.status !== 'open') return { warn:false, label:'' };
   const acts = IX.openAll.get(d.account) || [], st = staleInfo(d);
-  if(withOps(d)){ const n = opsDays(d) || 0; return n > OPS_DAYS ? { warn:true, label:'With Ops '+n+' days · check in' } : { warn:false, label:'With Ops '+n+' day'+(n === 1 ? '' : 's')+(d.opsOwner ? ' · '+d.opsOwner : '') }; }
+  if(withOps(d)){ const o = opsClock(d); return o.late ? { warn:true, ops:true, label:o.flag+' · '+o.n+' days' } : { warn:false, ops:true, label:OPS_STATUS[d.stage]+' · '+o.n+' day'+(o.n === 1 ? '' : 's')+(d.opsOwner ? ' · '+d.opsOwner : '') }; }
   if(st) return { warn:true, label:'Quote '+st.age+' days'+(acts.length ? '' : ' · no next action') };
   if(!acts.length) return { warn:true, label:'No next action' };
   const nx = acts.slice().sort((p,q) => (p.due||'9').localeCompare(q.due||'9'))[0];
@@ -1731,7 +1795,7 @@ function stageChip(d){
 }
 function dealCard(d){
   const h = dealHealth(d), nxa = d.status === 'open' ? nextFor(d) : null;
-  return '<article class="dcard'+(h.warn ? ' warn' : '')+'" draggable="true" data-deal="'+esc(d.id)+'" tabindex="0" aria-label="'+esc((d.title||'Deal')+', '+accName(d))+'">'
+  return '<article class="dcard'+(h.warn ? ' warn' : '')+(h.ops ? ' ops s-'+esc(d.stage) : '')+'" draggable="true" data-deal="'+esc(d.id)+'" tabindex="0" aria-label="'+esc((d.title||'Deal')+', '+accName(d))+'">'
     + '<div class="t">'+esc(d.title || 'Deal')+'</div><div class="a">'+esc(accName(d))+'</div>'
     + '<div class="r"><b>'+money(dval(d))+'</b>'+(marginOf(d) != null ? '<span class="mg'+(marginOf(d) < MARGIN_MIN ? ' bad' : '')+'">'+marginOf(d)+'% mgn</span>' : '')+'<span>'+dealProb(d)+'%</span></div>'
     + '<div class="m">'+(nxa ? flameHtml(nxa, false) : '')+(d.expectedClose ? '<span class="chip">Close '+dayMD(d.expectedClose)+'</span>' : '')+'<span class="nx'+(h.warn ? ' bad' : '')+'">'+esc(h.label)+'</span></div></article>';
@@ -1743,7 +1807,7 @@ function pDeals(){
   const open = S.deals.filter(d => d.status === 'open');
   const won = S.deals.filter(d => d.status === 'won'), lost = S.deals.filter(d => d.status === 'lost');
   const attn = open.filter(d => dealHealth(d).warn);
-  let html = '<div class="head"><div><h1>Deals</h1><p class="sub">'+open.length+' open · '+money(dsum(open))+' · weighted '+money(wsum(open))+'</p></div><div class="row"><button class="btn ghost" type="button" data-a="ops-open">With Ops report · '+open.filter(withOps).length+'</button><button class="btn" type="button" data-a="deal-new">'+ic('plus')+'New deal</button></div></div>';
+  let html = '<div class="head"><div><h1>Deals</h1><p class="sub">'+open.length+' open · '+money(dsum(open))+' · weighted '+money(wsum(open))+'</p></div><div class="row"><button class="btn ghost" type="button" data-a="ops-open">Operations report · '+open.filter(withOps).length+'</button><button class="btn" type="button" data-a="deal-new">'+ic('plus')+'New deal</button></div></div>';
   html += '<div class="subtabs" role="tablist">'+[['open','Pipeline',open.length],['won','Won',won.length],['lost','Lost',lost.length]].map(([k,l,n]) => '<button type="button" role="tab" data-dtab="'+k+'" aria-selected="'+(D.tab===k)+'">'+l+' <span class="muted">'+n+'</span></button>').join('')+'</div>';
   html += '<div class="atool"><label class="fld grow"><span class="sr">Search deals</span><input class="inp" type="search" id="deal-q" value="'+esc(D.q)+'" placeholder="Account or deal name" autocomplete="off"></label>'
     + '<label class="fld"><span class="sr">Service</span><select class="inp" data-bind="D.service" data-rerender="1">'+[['all','All services']].concat(SERVICES.map(s => [s, s])).map(([v,l]) => '<option value="'+esc(v)+'"'+(D.service===v?' selected':'')+'>'+esc(l)+'</option>').join('')+'</select></label>'
@@ -1762,9 +1826,15 @@ function pDeals(){
   if(D.attn) list = list.filter(d => dealHealth(d).warn);
   const stages = D.stage ? STAGES.filter(s => s[0] === D.stage) : STAGES;
   const sortD = (a, b) => (a.expectedClose||'9999').localeCompare(b.expectedClose||'9999') || dval(b) - dval(a);
-  html += '<div class="board'+(D.stage ? ' one' : '')+'">'+stages.map(([k, l]) => {
-    const cards = list.filter(d => d.stage === k).sort(sortD);
-    return '<section class="col" aria-label="'+esc(l)+'"><header><b>'+esc(l)+'</b><span>'+cards.length+' · '+moneyK(dsum(cards))+'</span></header><div class="col-b" data-drop="'+k+'">'
+  // Two phases: the rep's stages, then the Operations stages under one label (desktop: a band over the columns; phone: a heading before them).
+  const grpOf = (k) => OPS_STAGES.includes(k) ? 'ops' : 'rep';
+  const opsN = list.filter(withOps), grpHead = (g) => g === 'ops'
+    ? '<div class="bgrp g-ops"><b>Operations</b><span>'+opsN.length+' · '+moneyK(dsum(opsN))+'</span>'+iIcon('Operations is working these deals. You track them and send the Operations report.')+'</div>'
+    : '<div class="bgrp g-rep"><b>Your stages</b></div>';
+  html += '<div class="board'+(D.stage ? ' one' : '')+'">'+stages.map(([k, l], i) => {
+    const cards = list.filter(d => d.stage === k).sort(sortD), g = grpOf(k);
+    return (!D.stage && (i === 0 || grpOf(stages[i - 1][0]) !== g) ? grpHead(g) : '')
+      + '<section class="col c-'+g+' s-'+k+'" aria-label="'+esc(l)+'"><header><b>'+esc(l)+'</b><span>'+cards.length+' · '+moneyK(dsum(cards))+'</span></header><div class="col-b" data-drop="'+k+'">'
       + (cards.length ? cards.map(dealCard).join('') : '<div class="col-empty">Drop a deal here</div>')+'</div></section>';
   }).join('')+'</div>';
   if(!open.length) html += '<div class="empty"><b>No open deals yet.</b> Add one with New deal, or log “Estimate sent” on an account and add it to the pipeline from there.</div>';
@@ -1772,10 +1842,10 @@ function pDeals(){
 }
 function handoffFields(d, bind, v){
   const owners = opsOwners(), cur = d.opsOwner || '', list = cur && !owners.includes(cur) ? owners.concat([cur]) : owners;
-  return '<div class="fld w2 hoff"><span class="lbl">Handoff to Ops'+(withOps(d) ? ' · '+(opsDays(d) || 0)+' days with Ops' : '')+'</span></div>'
-    + '<label class="fld'+(d.stage === 'handoff' && !cur ? ' miss' : '')+'"><span>Ops owner</span><select class="inp" '+bind('opsOwner')+'><option value="">— Pick —</option>'+list.map(o => '<option'+(cur===o?' selected':'')+'>'+esc(o)+'</option>').join('')+'</select></label>'
+  return '<div class="fld w2 hoff"><span class="lbl">Operations'+(withOps(d) ? ' · '+OPS_STATUS[d.stage]+' · '+opsClock(d).n+' days' : '')+'</span></div>'
+    + '<label class="fld'+(d.stage === 'handoff' && !cur ? ' miss' : '')+'"><span>Operations owner</span><select class="inp" '+bind('opsOwner')+'><option value="">— Pick —</option>'+list.map(o => '<option'+(cur===o?' selected':'')+'>'+esc(o)+'</option>').join('')+'</select></label>'
     + '<label class="fld"><span>Handed on</span><input class="inp" type="date" '+bind('handoffDate')+' value="'+v('handoffDate')+'"></label>'
-    + '<label class="fld w2'+(d.stage === 'handoff' && !d.handoffNote ? ' miss' : '')+'"><span>Handoff note '+iIcon('What you learned in discovery, who the contact is and what happens next. It goes on the With Ops report.')+'</span><textarea class="inp" rows="3" style="min-height:70px" '+bind('handoffNote')+' placeholder="Scope, site, contact, timing, anything Ops needs to quote it">'+v('handoffNote')+'</textarea></label>';
+    + '<label class="fld w2'+(d.stage === 'handoff' && !d.handoffNote ? ' miss' : '')+'"><span>Handoff note '+iIcon('What you learned in discovery, who the contact is and what happens next. It goes on the Operations report.')+'</span><textarea class="inp" rows="3" style="min-height:70px" '+bind('handoffNote')+' placeholder="Scope, site, contact, timing, anything Operations needs to quote it">'+v('handoffNote')+'</textarea></label>';
 }
 function dealFieldsHtml(d, isNew){
   const v = (k) => esc(d[k] == null ? '' : d[k]);
@@ -1793,7 +1863,7 @@ function dealFieldsHtml(d, isNew){
     + '<label class="fld"><span>Service</span><select class="inp" '+bind('service')+'><option value="">—</option>'+SERVICES.map(s => '<option'+(d.service===s?' selected':'')+'>'+esc(s)+'</option>').join('')+'</select></label>'
     + '<label class="fld"><span>ST project #</span><input class="inp mono" '+bind('stProject')+' value="'+v('stProject')+'" autocomplete="off"></label>'
     + '<label class="fld"><span>Lead source</span><select class="inp" '+bind('leadSource')+'><option value="">—</option>'+LEAD_SOURCES.map(s => '<option'+(d.leadSource===s?' selected':'')+'>'+esc(s)+'</option>').join('')+'</select></label>'
-    + (d.stage === 'handoff' || d.opsOwner || d.handoffNote ? handoffFields(d, bind, v) : '')
+    + (withOps(d) || d.opsOwner || d.handoffNote ? handoffFields(d, bind, v) : '')
     + '<label class="fld w2"><span>Notes</span><textarea class="inp" rows="2" style="min-height:52px" '+bind('notes')+'>'+v('notes')+'</textarea></label>'
     + '</div>';
 }
@@ -1842,14 +1912,14 @@ function dealsPanel(a){
     + '</section>';
 }
 function handoffPromptCard(a, p, b){
-  return '<section class="panel dprompt"><div class="ph"><h2>'+ic('estimate')+'Handed to Ops. Track it as a deal?</h2></div><div class="dfields">'
+  return '<section class="panel dprompt"><div class="ph"><h2>'+ic('estimate')+'Handed to Operations. Track it as a deal?</h2></div><div class="dfields">'
     + '<label class="fld w2 req"><span>Deal name <b>*</b></span><input class="inp" '+b('title')+' value="'+esc(p.title||'')+'" placeholder="What’s the job?"></label>'
     + '<label class="fld"><span>Rough value ($)</span><input class="inp mono" inputmode="decimal" '+b('value')+' value="'+esc(p.value||'')+'" placeholder="Leave blank if unknown"></label>'
     + '<label class="fld"><span>Service</span><select class="inp" '+b('service')+'><option value="">—</option>'+SERVICES.map(s => '<option'+(p.service===s?' selected':'')+'>'+esc(s)+'</option>').join('')+'</select></label>'
-    + '<label class="fld req"><span>Ops owner <b>*</b></span><select class="inp" '+b('owner')+'><option value="">— Pick —</option>'+opsOwners().map(o => '<option'+(p.owner===o?' selected':'')+'>'+esc(o)+'</option>').join('')+'</select></label>'
+    + '<label class="fld req"><span>Operations owner <b>*</b></span><select class="inp" '+b('owner')+'><option value="">— Pick —</option>'+opsOwners().map(o => '<option'+(p.owner===o?' selected':'')+'>'+esc(o)+'</option>').join('')+'</select></label>'
     + '<label class="fld"><span>Lead source</span><select class="inp" '+b('source')+'><option value="">—</option>'+LEAD_SOURCES.map(s => '<option'+(p.source===s?' selected':'')+'>'+esc(s)+'</option>').join('')+'</select></label>'
     + '<label class="fld w2"><span>Handoff note</span><textarea class="inp" rows="3" '+b('note')+' placeholder="Scope, site, contact, timing">'+esc(p.note||'')+'</textarea></label>'
-    + '</div><div class="row" style="justify-content:flex-end"><button class="btn quiet" type="button" data-a="dp-skip" data-id="'+esc(a.id)+'">Skip</button><button class="btn" type="button" data-a="dp-save" data-id="'+esc(a.id)+'">Add as Handed to Ops</button></div></section>';
+    + '</div><div class="row" style="justify-content:flex-end"><button class="btn quiet" type="button" data-a="dp-skip" data-id="'+esc(a.id)+'">Skip</button><button class="btn" type="button" data-a="dp-save" data-id="'+esc(a.id)+'">Add as Handed to Operations</button></div></section>';
 }
 function dealPromptCard(a){
   const p = ui.dealPrompt[a.id]; if(!p) return '';
@@ -1917,7 +1987,7 @@ async function setStage(id, stage, note){
   if(d.probAuto !== false) data.probability = STAGE_PROB[stage];
   if(d.status !== 'open'){ Object.assign(data, { status:'open', wonDate:'', lostDate:'', closedDate:'' }); }
   if(stage === 'handoff'){ data.handoffDate = day; if(note && !d.handoffNote) data.handoffNote = String(note).trim(); }
-  const ok = await w(() => upd('deals', id, data), stage === 'handoff' ? 'Handed to Ops · add the Ops owner and handoff note' : 'Moved to '+STAGE_LABEL[stage]);
+  const ok = await w(() => upd('deals', id, data), stage === 'handoff' ? 'Handed to Operations · add the owner and handoff note' : 'Moved to '+STAGE_LABEL[stage]);
   if(ok && stage === 'handoff' && (!d.opsOwner || !(d.handoffNote || data.handoffNote))) ui.deal = { id };
   if(ok) render(true);
 }
@@ -1959,12 +2029,12 @@ async function saveDealPrompt(aid){
     const v = parseMoney(p.value);
     if(!String(p.title||'').trim()){ toast('Give the deal a name.'); return; }
     if(Number.isNaN(v)){ toast('Enter a dollar amount, or leave it blank.'); return; }
-    if(!p.owner){ toast('Pick the Ops owner.'); return; }
+    if(!p.owner){ toast('Pick the Operations owner.'); return; }
     const id = await createDeal({ account:aid, title:p.title, value:v || 0, stage:'handoff', service:p.service, opsOwner:p.owner, handoffNote:p.note, leadSource:p.source }, {});
     if(!id) return;
     if(p.xid) await w(() => upd('actions', p.xid, { deal:id }));
     if(ui.next[aid]) ui.next[aid].deal = id;
-    delete ui.dealPrompt[aid]; toast('Added as Handed to Ops'); render(true); return;
+    delete ui.dealPrompt[aid]; toast('Added as Handed to Operations'); render(true); return;
   }
   const val = parseMoney(p.value), mg = parseMargin(p.margin);
   if(!(val > 0)){ toast('Enter the dollar value first.'); return; }
@@ -2455,7 +2525,7 @@ function closeRate(n){
   const qv = q.reduce((s, r) => s + dval(r.d), 0), wv = dsum(w);
   return { f, t, qv, wv, qn:q.length, wn:w.length, pct:qv ? wv / qv * 100 : null };
 }
-// Business-development leading numbers: what the rep controls before Ops quotes anything.
+// Business-development leading numbers: what the rep controls before Operations quotes anything.
 const CONVO = { discussion:1, meeting:1, dropin:1 };
 function bdNums(f, t, logs){
   const newAccts = S.accounts.filter(a => (a.accountType || 'customer') === 'customer' && inR(String(a.createdAt || '').slice(0, 10), f, t));
@@ -2488,17 +2558,18 @@ function typeCard(title, arr, cls, key){
 }
 function bdHtml(D){
   const b = D.bd, n = (v, l, sub, hero) => '<div class="bn'+(hero ? ' bnhi' : '')+'"><b>'+v+'</b><span>'+l+'</span>'+(sub ? '<small>'+sub+'</small>' : '')+'</div>';
-  return '<section class="panel"><div class="ph"><h2>Business development '+iIcon('Leading numbers you control. Handoffs to Ops per week is the early warning: fewer handoffs now means fewer quotes in a few weeks.')+'</h2></div><div class="bdnums">'
-    + n(b.hand.length, 'Handoffs to Ops', (Math.round(b.perWeek * 10) / 10)+' per week', true)
+  return '<section class="panel"><div class="ph"><h2>Business development '+iIcon('Leading numbers you control. Handoffs to Operations per week is the early warning: fewer handoffs now means fewer quotes in a few weeks.')+'</h2></div><div class="bdnums">'
+    + n(b.hand.length, 'Handoffs to Operations', (Math.round(b.perWeek * 10) / 10)+' per week', true)
     + n(b.newAccts.length, 'New accounts', b.newDeals.length+' new deal'+(b.newDeals.length === 1 ? '' : 's'))
     + n(b.convos.length, 'Discovery conversations', 'Discussions, meetings set, drop-ins')
     + n(b.walked.length, 'Site visits walked', 'Logged as meeting / site visit held')+'</div></section>';
 }
 function opsCard(){
-  const rows = S.deals.filter(withOps), late = rows.filter(d => (opsDays(d) || 0) > OPS_DAYS), old = rows.reduce((m, d) => Math.max(m, opsDays(d) || 0), 0);
-  return '<section class="panel mcard opscard"><div class="ph"><h2>With Ops</h2><span class="mc-tot">'+money(dsum(rows))+'<small> · '+rows.length+' deal'+(rows.length === 1 ? '' : 's')+'</small></span></div>'
-    + (rows.length ? '<p class="mc-foot">Oldest '+old+' day'+(old === 1 ? '' : 's')+(late.length ? ' · <span class="bad">'+late.length+' over '+OPS_DAYS+' days</span>' : '')+'</p>' : '<p class="muted mc-foot">Nothing handed to Ops right now.</p>')
-    + '<div class="row"><button class="btn ghost sm" type="button" data-a="ops-open">Open With Ops report</button></div></section>';
+  const rows = S.deals.filter(withOps), late = rows.filter(d => opsClock(d).late);
+  const st = OPS_STAGES.map(k => { const r = rows.filter(d => d.stage === k); return '<div class="opsst s-'+k+'"><span class="dot"></span><span class="l">'+esc(OPS_STATUS[k])+'</span><b>'+r.length+'</b><span class="mono">'+moneyK(dsum(r))+'</span></div>'; }).join('');
+  return '<section class="panel mcard opscard"><div class="ph"><h2>Operations</h2><span class="mc-tot">'+money(dsum(rows))+'<small> · '+rows.length+' deal'+(rows.length === 1 ? '' : 's')+'</small></span></div>'
+    + (rows.length ? '<div class="opsstl">'+st+'</div>'+(late.length ? '<p class="mc-foot"><span class="bad">'+late.length+' need'+(late.length === 1 ? 's' : '')+' a check-in</span> (over '+OPS_DAYS+' days in status)</p>' : '') : '<p class="muted mc-foot">No open deals are with Operations right now.</p>')
+    + '<div class="row"><button class="btn ghost sm" type="button" data-a="ops-open">Open Operations report</button></div></section>';
 }
 function sourceCard(D){
   const q = bySource(D.est.map(r => r.d)), w = bySource(D.won), all = [...new Set(q.map(r => r.s).concat(w.map(r => r.s)))];
@@ -2715,8 +2786,8 @@ function buildDashPdf(){
     [D.cr.pct == null ? '-' : Math.round(D.cr.pct)+'%', 'Close rate · trailing '+ui.R.trail+' days ($)'], [wm == null ? '-' : Math.round(wm)+'%', 'Avg margin on won'], [String(D.accts), 'Accounts touched'], [String(D.logs.length), 'Total logs']]);
   const B = D.bd, ops = S.deals.filter(withOps);
   y = pdfH2(doc, y, 'Business development') + 6;
-  y = pdfKpis(doc, y, [[String(B.hand.length), 'Handoffs to Ops · '+(Math.round(B.perWeek * 10) / 10)+'/week'], [String(B.newAccts.length), 'New accounts · '+B.newDeals.length+' new deals'], [String(B.convos.length), 'Discovery conversations'], [String(B.walked.length), 'Site visits walked'],
-    [String(ops.length), 'With Ops now'], [money(dsum(ops)), 'Value with Ops'], [String(ops.filter(d => (opsDays(d) || 0) > OPS_DAYS).length), 'With Ops over '+OPS_DAYS+' days'], [String(ops.reduce((m, d) => Math.max(m, opsDays(d) || 0), 0)), 'Oldest days with Ops']]);
+  y = pdfKpis(doc, y, [[String(B.hand.length), 'Handoffs to Operations · '+(Math.round(B.perWeek * 10) / 10)+'/week'], [String(B.newAccts.length), 'New accounts · '+B.newDeals.length+' new deals'], [String(B.convos.length), 'Discovery conversations'], [String(B.walked.length), 'Site visits walked'],
+    [String(ops.length)+' · '+money(dsum(ops)), 'With Operations now'], [String(ops.filter(d => d.stage === 'handoff').length), 'Waiting on estimate'], [String(ops.filter(d => d.stage !== 'handoff').length), 'Estimate sent or in follow-up'], [String(ops.filter(d => opsClock(d).late).length), 'Need a check-in (over '+OPS_DAYS+' days)']]);
   const tRows = (arr) => typeRows(arr).map(r => [r.l, String(r.n), money(r.v)]).concat([[bold('Total'), bold(String(arr.length)), bold(money(dsum(arr)))]]);
   const numC = { 1:R_, 2:R_ };
   y = pdfPair(doc, y, ['Won by type', ['Type', 'Deals', 'Value'], tRows(D.won), numC], ['Lost by type', ['Type', 'Deals', 'Value'], tRows(D.lost), numC]);
@@ -2772,89 +2843,107 @@ async function savePdf(build, filename){
 }
 function dashFileName(){ const [f, t] = rangeOf(ui.R); return 'Sales report '+(repName() ? repName()+' ' : '')+(f === t ? f : f+' to '+t)+'.pdf'; }
 
-// ---------- WITH OPS: deals handed to Operations, as a report to send them ----------
+// ---------- OPERATIONS REPORT: every open deal Operations is working, grouped by status, to send to Operations ----------
+const OPS_PDF_C = { handoff:{ t:[97,66,201], f:[236,231,251] }, estimate:{ t:[11,116,128], f:[221,242,243] }, negotiating:{ t:[23,120,74], f:[224,242,232] } };  // violet, teal, green (same as the app)
 function opsRows(owner){
   return S.deals.filter(d => withOps(d) && (!owner || owner === 'all' || (d.opsOwner || '') === owner))
-    .sort((a, b) => String(opsSince(a)).localeCompare(String(opsSince(b))) || accName(a).localeCompare(accName(b)));
+    .sort((a, b) => OPS_STAGES.indexOf(a.stage) - OPS_STAGES.indexOf(b.stage) || opsClock(b).n - opsClock(a).n || accName(a).localeCompare(accName(b)));
 }
-// Everything Ops needs about one deal, in reading order.
+// Rows split into the three Operations statuses, in board order, empty groups dropped.
+function opsGroups(rows){ return OPS_STAGES.map(k => ({ k, label:OPS_STATUS[k], rows:rows.filter(d => d.stage === k) })).filter(g => g.rows.length); }
+// Everything Operations needs about one deal, in reading order.
 function opsDetail(d){
   const a = accOf(d.account) || {}, L = (IX.logs.get(d.account) || []).find(x => !QUIET[x.result]);
   const nx = (IX.openAll.get(d.account) || []).filter(x => !x.needsNext).sort((p, q) => (p.due || '9').localeCompare(q.due || '9'))[0];
+  const c = opsClock(d);
   return {
-    d, a, days:opsDays(d) || 0, since:opsSince(d),
+    d, a, c, since:opsSince(d),
+    clock:c.what+' '+(c.from ? md(c.from) : '—')+' ('+c.n+' day'+(c.n === 1 ? '' : 's')+')',
     contact:[a.contact, a.phone, a.email].filter(Boolean).join(' · '),
     site:a.address || [a.town, a.region].filter(Boolean).join(', '),
     last:L ? md(L.doneDate)+' '+(RESULTS[L.result] || 'Log')+': '+String(L.resultNote || '').trim() : '',
     next:nx ? (TYPES[nx.type] || 'Action')+(nx.due ? ' '+dayMD(nx.due) : '')+(nx.description ? ' · '+nx.description : '') : ''
   };
 }
-function opsTitle(owner){ return 'With Ops'+(owner && owner !== 'all' ? ' · '+owner : ''); }
-function opsSummary(rows){ const late = rows.filter(d => (opsDays(d) || 0) > OPS_DAYS).length; return rows.length+' deal'+(rows.length === 1 ? '' : 's')+' · '+money(dsum(rows))+(late ? ' · '+late+' over '+OPS_DAYS+' days' : ''); }
+function opsTitle(owner){ return 'Operations report'+(owner && owner !== 'all' ? ' · '+owner : ''); }
+function opsSummary(rows){ const late = rows.filter(d => opsClock(d).late).length; return rows.length+' deal'+(rows.length === 1 ? '' : 's')+' · '+money(dsum(rows))+(late ? ' · '+late+' need'+(late === 1 ? 's' : '')+' a check-in' : ''); }
+const opsGrpLine = (g) => g.label+' · '+g.rows.length+' · '+money(dsum(g.rows));
 function opsText(owner){
   const rows = opsRows(owner), now = new Date();
   const out = [opsTitle(owner)+' as of '+nice(today())+', '+now.getFullYear(), opsSummary(rows), ''];
-  rows.forEach((d, i) => {
-    const o = opsDetail(d);
-    out.push((i + 1)+'. '+accName(d)+' — '+(d.title || 'Deal')+(d.service ? ' · '+d.service : '')+(dval(d) ? ' · '+money(dval(d)) : ''));
-    out.push('   Handed '+(o.since ? dayMD(o.since) : '—')+' ('+o.days+' day'+(o.days === 1 ? '' : 's')+')'+(d.opsOwner ? ' · Ops owner: '+d.opsOwner : '')+(d.stProject ? ' · ST project '+d.stProject : ''));
-    if(o.contact) out.push('   Contact: '+o.contact);
-    if(o.site) out.push('   Site: '+o.site);
-    if(d.handoffNote) out.push('   Handoff note: '+String(d.handoffNote).replace(/\s+/g, ' ').trim());
-    if(o.last) out.push('   Latest: '+o.last.replace(/\s+/g, ' ').slice(0, 300));
-    if(o.next) out.push('   Next step: '+o.next);
-    out.push('');
+  let i = 0;
+  opsGroups(rows).forEach(g => {
+    out.push(opsGrpLine(g).toUpperCase(), '');
+    g.rows.forEach(d => {
+      const o = opsDetail(d);
+      out.push((++i)+'. '+accName(d)+' — '+(d.title || 'Deal')+(d.service ? ' · '+d.service : '')+(dval(d) ? ' · '+money(dval(d)) : ''));
+      out.push('   '+o.clock+(o.c.late ? ' · '+o.c.flag : '')+(d.opsOwner ? ' · Owner: '+d.opsOwner : '')+(d.stProject ? ' · ST project '+d.stProject : ''));
+      if(o.contact) out.push('   Contact: '+o.contact);
+      if(o.site) out.push('   Site: '+o.site);
+      if(d.handoffNote) out.push('   Handoff note: '+String(d.handoffNote).replace(/\s+/g, ' ').trim());
+      if(o.last) out.push('   Latest: '+o.last.replace(/\s+/g, ' ').slice(0, 300));
+      if(o.next) out.push('   Next step: '+o.next);
+      out.push('');
+    });
   });
-  if(!rows.length) out.push('No deals are with Ops right now.');
+  if(!rows.length) out.push('No open deals are with Operations right now.');
   return out.join('\n').trim();
 }
 function buildOpsPdf(owner){
-  const rows = opsRows(owner), doc = pdfDoc(true);
-  const y = pdfHeader(doc, opsTitle(owner), opsSummary(rows)+'  ·  oldest first');
-  pdfTable(doc, y, ['Handed', 'Account / deal', 'Value', 'Ops owner', 'Contact / site', 'Handoff note', 'Latest / next step'], rows.map(d => {
-    const o = opsDetail(d);
-    return [(o.since ? dayMD(o.since) : '—')+'\n'+(o.days > OPS_DAYS ? red(o.days+' days') : o.days+' days'),
-      accName(d)+'\n'+(d.title || 'Deal')+(d.service ? '\n'+d.service : '')+(d.stProject ? '\nST '+d.stProject : ''),
-      dval(d) ? money(dval(d)) : '—', d.opsOwner || '—', [o.contact, o.site].filter(Boolean).join('\n'),
-      String(d.handoffNote || '').slice(0, 600), [o.last ? 'Latest '+o.last.slice(0, 260) : '', o.next ? 'Next: '+o.next : ''].filter(Boolean).join('\n')];
-  }), { fs:8, empty:'No deals are with Ops right now.', cols:{ 0:{ cellWidth:52 }, 1:{ cellWidth:118, fontStyle:'bold' }, 2:{ cellWidth:56, halign:'right' }, 3:{ cellWidth:78 }, 4:{ cellWidth:118 }, 5:{ cellWidth:150 } } });
+  const rows = opsRows(owner), doc = pdfDoc(true), body = [];
+  const y = pdfHeader(doc, opsTitle(owner), opsSummary(rows)+'  ·  grouped by status, oldest first');
+  opsGroups(rows).forEach(g => {
+    const C = OPS_PDF_C[g.k];
+    body.push([{ content:opsGrpLine(g), colSpan:7, styles:{ fontStyle:'bold', fontSize:9, textColor:C.t, fillColor:C.f } }]);
+    g.rows.forEach(d => {
+      const o = opsDetail(d), when = o.c.what+' '+(o.c.from ? md(o.c.from) : '—')+'\n';
+      body.push([o.c.late ? { content:when+o.c.n+' days\n'+o.c.flag, styles:{ textColor:PC.bad, fontStyle:'bold' } } : when+o.c.n+' days',
+        accName(d)+'\n'+(d.title || 'Deal')+(d.service ? '\n'+d.service : '')+(d.stProject ? '\nST '+d.stProject : ''),
+        dval(d) ? money(dval(d)) : '—', d.opsOwner || '—', [o.contact, o.site].filter(Boolean).join('\n'),
+        String(d.handoffNote || '').slice(0, 600), [o.last ? 'Latest '+o.last.slice(0, 260) : '', o.next ? 'Next: '+o.next : ''].filter(Boolean).join('\n')]);
+    });
+  });
+  pdfTable(doc, y, ['Status', 'Account / deal', 'Value', 'Owner', 'Contact / site', 'Handoff note', 'Latest / next step'], body,
+    { fs:8, empty:'No open deals are with Operations right now.', cols:{ 0:{ cellWidth:70 }, 1:{ cellWidth:118, fontStyle:'bold' }, 2:{ cellWidth:56, halign:'right' }, 3:{ cellWidth:78 }, 4:{ cellWidth:110 }, 5:{ cellWidth:140 } } });
   pdfFooter(doc);
   return doc;
 }
 function opsReportHtml(){
   const R = ui.opsRep, owners = opsOwners(), rows = opsRows(R.owner);
   const used = [...new Set(S.deals.filter(withOps).map(d => d.opsOwner).filter(Boolean))], list = owners.concat(used.filter(o => !owners.includes(o)));
-  let body = '<div class="ph"><div><h2>'+esc(opsTitle(R.owner))+'</h2><p class="sub">'+esc(opsSummary(rows))+' · oldest first</p></div><button class="btn quiet sm" type="button" data-a="ops-close" aria-label="Close">✕</button></div>'
-    + '<div class="row oprow"><label class="fld"><span class="sr">Ops owner</span><select class="inp" data-bind="opsRep.owner" data-rerender="1"><option value="all">All Ops owners</option>'+list.map(o => '<option'+(R.owner === o ? ' selected' : '')+'>'+esc(o)+'</option>').join('')+'</select></label>'
+  let body = '<div class="ph"><div><h2>'+esc(opsTitle(R.owner))+'</h2><p class="sub">'+esc(opsSummary(rows))+'</p></div><button class="btn quiet sm" type="button" data-a="ops-close" aria-label="Close">✕</button></div>'
+    + '<div class="row oprow"><label class="fld"><span class="sr">Operations owner</span><select class="inp" data-bind="opsRep.owner" data-rerender="1"><option value="all">All owners</option>'+list.map(o => '<option'+(R.owner === o ? ' selected' : '')+'>'+esc(o)+'</option>').join('')+'</select></label>'
     + '<button class="btn" type="button" data-a="ops-copy">'+ic('copy')+'Copy for email</button>'
     + '<button class="btn ghost" type="button" data-a="ops-pdf"'+(ui.pdfBusy ? ' disabled' : '')+'>'+(ui.pdfBusy ? '<span class="spin"></span>' : ic('logs'))+'Save PDF</button>'
-    + iIcon('Every open deal you’ve handed to Operations. Copy it into an Outlook email, or save a PDF to attach. Tap a deal to update its owner or handoff note.')+'</div>';
-  if(!rows.length) body += '<div class="empty"><b>No deals are with Ops right now.</b> Move a deal to Handed to Ops, or log “Handed to Ops” on an account.</div>';
-  else body += '<div class="tbl-wrap"><table class="opstbl"><thead><tr><th>Handed</th><th>Account / deal</th><th>Value</th><th>Ops owner</th><th>Contact</th><th>Handoff note</th><th>Next step</th></tr></thead><tbody>'
-    + rows.map(d => { const o = opsDetail(d), td = (h, cls) => '<td'+(cls ? ' class="'+cls+'"' : '')+'><div>'+h+'</div></td>';
-      return '<tr data-deal="'+esc(d.id)+'">'
-      + td((o.since ? dayMD(o.since) : '—')+' <span class="chip'+(o.days > OPS_DAYS ? ' late' : '')+'">'+o.days+' day'+(o.days === 1 ? '' : 's')+'</span>', 'dt')
-      + td('<span class="nm">'+esc(accName(d))+'</span><br>'+esc(d.title || 'Deal')+(d.service ? ' · '+esc(d.service) : ''))
-      + td(dval(d) ? money(dval(d)) : '—', 'mono')
-      + td(d.opsOwner ? esc(d.opsOwner) : '<span class="chip late">Pick owner</span>')
-      + td(esc(o.contact)+(o.site ? '<br><span class="muted">'+esc(o.site)+'</span>' : ''))
-      + td(d.handoffNote ? esc(String(d.handoffNote).slice(0, 220)) : '<span class="chip late">Add note</span>', 'desc')
-      + td(esc(o.next || '—'), 'desc')+'</tr>'; }).join('')+'</tbody></table></div>';
+    + iIcon('Every open deal Operations is working: waiting on an estimate, estimate sent, or in follow-up. Copy it into an Outlook email, or save a PDF to attach. Tap a deal to update its owner or handoff note.')+'</div>';
+  if(rows.length) body += '<div class="opsleg">'+opsGroups(rows).map(g => '<span class="chip stg s-'+g.k+'">'+esc(g.label)+' · '+g.rows.length+'</span>').join('')+'</div>';
+  if(!rows.length) body += '<div class="empty"><b>No open deals are with Operations right now.</b> Move a deal to Handed to Operations, or log “Handed to Operations” on an account.</div>';
+  else body += '<div class="tbl-wrap"><table class="opstbl"><thead><tr><th>Status</th><th>Account / deal</th><th>Value</th><th>Owner</th><th>Contact</th><th>Handoff note</th><th>Next step</th></tr></thead><tbody>'
+    + opsGroups(rows).map(g => '<tr class="grp g-'+g.k+'"><td colspan="7"><div><b>'+esc(g.label)+'</b> · '+g.rows.length+' · '+money(dsum(g.rows))+'</div></td></tr>'
+      + g.rows.map(d => { const o = opsDetail(d), td = (h, cls) => '<td'+(cls ? ' class="'+cls+'"' : '')+'><div>'+h+'</div></td>';
+        return '<tr class="og-'+g.k+'" data-deal="'+esc(d.id)+'">'
+        + td(esc(o.c.what)+' '+(o.c.from ? md(o.c.from) : '—')+' <span class="chip'+(o.c.late ? ' late' : '')+'">'+o.c.n+' day'+(o.c.n === 1 ? '' : 's')+'</span>'+(o.c.late ? '<br><span class="oflag">'+esc(o.c.flag)+'</span>' : ''), 'dt')
+        + td('<span class="nm">'+esc(accName(d))+'</span><br>'+esc(d.title || 'Deal')+(d.service ? ' · '+esc(d.service) : ''))
+        + td(dval(d) ? money(dval(d)) : '—', 'mono')
+        + td(d.opsOwner ? esc(d.opsOwner) : '<span class="chip late">Pick owner</span>')
+        + td(esc(o.contact)+(o.site ? '<br><span class="muted">'+esc(o.site)+'</span>' : ''))
+        + td(d.handoffNote ? esc(String(d.handoffNote).slice(0, 220)) : (d.stage === 'handoff' ? '<span class="chip late">Add note</span>' : '<span class="muted">—</span>'), 'desc')
+        + td(esc(o.next || '—'), 'desc')+'</tr>'; }).join('')).join('')+'</tbody></table></div>';
   body += R.edit
-    ? '<div class="dsec"><label class="fld"><span>Ops owners (one per line)</span><textarea class="inp" rows="4" data-bind="opsRep.ownersText">'+esc(R.ownersText != null ? R.ownersText : owners.join('\n'))+'</textarea></label><div class="row" style="justify-content:flex-end"><button class="btn quiet" type="button" data-a="ops-owners-cancel">Cancel</button><button class="btn" type="button" data-a="ops-owners-save">Save list</button></div></div>'
-    : '<div class="row" style="justify-content:flex-end"><button class="btn quiet sm" type="button" data-a="ops-owners-edit">Edit Ops owner list</button></div>';
-  return '<div class="scrim" data-a="ops-close"></div><aside class="dsheet wide" role="dialog" aria-label="With Ops report">'+body+'</aside>';
+    ? '<div class="dsec"><label class="fld"><span>Operations owners (one per line)</span><textarea class="inp" rows="4" data-bind="opsRep.ownersText">'+esc(R.ownersText != null ? R.ownersText : owners.join('\n'))+'</textarea></label><div class="row" style="justify-content:flex-end"><button class="btn quiet" type="button" data-a="ops-owners-cancel">Cancel</button><button class="btn" type="button" data-a="ops-owners-save">Save list</button></div></div>'
+    : '<div class="row" style="justify-content:flex-end"><button class="btn quiet sm" type="button" data-a="ops-owners-edit">Edit owner list</button></div>';
+  return '<div class="scrim" data-a="ops-close"></div><aside class="dsheet wide" role="dialog" aria-label="Operations report">'+body+'</aside>';
 }
 async function saveOpsOwners(){
   const list = String(ui.opsRep.ownersText != null ? ui.opsRep.ownersText : '').split('\n').map(s => s.trim()).filter(Boolean);
-  if(!list.length){ toast('Add at least one Ops owner.'); return; }
-  const ok = await w(() => Object.keys(S.settings || {}).length ? upd('system', 'settings', { opsOwners:list }) : put('system', 'settings', { opsOwners:list }), 'Ops owner list saved');
+  if(!list.length){ toast('Add at least one Operations owner.'); return; }
+  const ok = await w(() => Object.keys(S.settings || {}).length ? upd('system', 'settings', { opsOwners:list }) : put('system', 'settings', { opsOwners:list }), 'Owner list saved');
   if(ok){ ui.opsRep.edit = false; ui.opsRep.ownersText = null; render(true); }
 }
-function opsFileName(owner){ return 'With Ops '+(owner && owner !== 'all' ? owner+' ' : '')+today()+'.pdf'; }
+function opsFileName(owner){ return 'Operations report '+(owner && owner !== 'all' ? owner+' ' : '')+today()+'.pdf'; }
 
 // ---------- HELP ----------
-const APP_VERSION = 'Version 10.2 · Dec 1, 2026';
+const APP_VERSION = 'Version 10.3 · Dec 1, 2026';
 const SETUP_PROMPT = 'Publish the attached HTML file as a new artifact for me. Give it these capabilities: db with rules [{path:"", read:"view", write:"owner"}], user, downloads: true, and sample. Don’t add any others, and don’t change the file.';
 const UPDATE_PROMPT = 'Update my existing Pipelined CRM artifact with the attached HTML file. Here is its link: [paste your CRM link]. Keep the same link, its data and its capabilities. Don’t change the file.';
 function helpHtml(){
@@ -2874,7 +2963,7 @@ function helpHtml(){
     + sec('Daily flow', '<ol><li><b>Actions</b> opens on what’s due today and overdue. Work down the list.</li><li>Tap a row to open the account. Pick the <b>Result</b>, write what happened, tap <b>Log</b>.</li><li>Every log asks <b>What’s next?</b> Set the next action and its due date. An account can have several actions open at once (<b>Add action</b>).</li><li>Something happened that wasn’t planned? <b>Create log</b> at the top of Actions or in an account’s History. Pick the <b>Deal</b> it belongs to.</li><li>Logged something wrong? Tap the pencil on the log in History to fix the type, date, result, contact or deal. Fixing a log never moves a deal.</li><li>End of day: Dashboard → <b>Today</b> → <b>Save PDF</b>, plus tomorrow’s actions (next section).</li></ol>')
     + sec('Actions page', '<ul><li>Day chips: Overdue, Today, the next 6 days, Later, All.</li><li>Click a column header to sort; the funnel icons filter Type and Status. Active filters show as tags you can remove.</li><li>Buttons at the top: Overdue, Calls to make, Visits, AI drafts, <b>For ServiceTitan</b>.</li><li>Tick the boxes on any rows (or the box in the header for all shown) and tap <b>Save PDF</b> for a printable list, e.g. tomorrow’s appointments and follow-ups.</li></ul>')
     + sec('Heat', '<ul><li>Every open action has a <b>heat</b> score from 0 to 100: how likely working it now leads to won revenue. The flame goes <b>blue → cyan → yellow → orange → red hot</b> (Cold under 15, Warming 15–29, Warm 30–44, Hot 45–59, Red hot 60+). Tap a flame to see why.</li><li>What adds heat: the deal’s expected $ (value × chance) ranked against your own open deals, up to 40 · quote age (8–30 days old +15, 31–60 +8, older +3, under a week +5) · a meeting today or tomorrow +25 · a conversation in the last 5 days +10 · activity on the account in the last 90 days up to +5 · new revenue at 40%+ margin +5 (under 40% −10) · overdue up to +5.</li><li>As you clear what’s due today, actions due later this week warm up (up to +15, most for tomorrow).</li><li>Prospects with no deal top out at Warm, so quotes and meetings always come first.</li><li><b>Hottest</b> (top of Actions) lists Hot and Red hot actions due this week, plus any Red hot one due later, hottest first. <b>Heat cleared</b> fills as you log the hot ones.</li><li>Heat only ranks. It never changes a due date.</li></ul>')
-    + sec('Deals', '<ul><li>A deal is a job you’re trying to win: value, <b>margin %</b>, <b>deal type</b> (New customer, Existing customer, Price increase), stage, expected close.</li><li>Stages: Lead → Contacted / qualified → Site visit / scoping → Estimate sent → Negotiating. Drag cards on the Deals board, or change Stage in the deal.</li><li>Logging moves deals for you: <b>Estimate sent</b> moves it to Estimate sent (or asks for the value and creates one), <b>Won</b> and <b>Lost</b> close it, a meeting moves it to Site visit.</li><li>Margins under 40% show in red. Only new revenue at a healthy margin counts toward goals.</li><li>One rule for stale quotes: an open quote older than 7 days shows as <b>Quote N days</b> on the deal, in <b>Needs attention</b> on the Deals page (with deals that have no next action) and in <b>Aging estimates</b> on the Dashboard.</li><li>Follow-ups on a quote are calls (or visits) linked to the deal. The old Estimate follow-up type stays on past logs only.</li></ul>')
+    + sec('Deals', '<ul><li>A deal is a job you’re trying to win: value, <b>margin %</b>, <b>deal type</b> (New customer, Existing customer, Price increase), stage, expected close.</li><li>Stages come in two phases. <b>Your stages</b> (blue): Lead → Contacted / qualified → Site visit / scoping. <b>Operations</b>: Handed to Operations (violet, waiting on estimate) → Estimate sent (teal) → Follow-up (green). Once a deal is handed off, Operations works it and you track it. Drag cards on the Deals board, or change Stage in the deal.</li><li>The <b>Operations report</b> (Deals page and Dashboard) lists every open deal in the three Operations stages, grouped by status, with owner, contact, handoff note and next step. Copy it into an Outlook email or save a PDF.</li><li>Logging moves deals for you: <b>Estimate sent</b> moves it to Estimate sent (or asks for the value and creates one), <b>Won</b> and <b>Lost</b> close it, a meeting moves it to Site visit.</li><li>Margins under 40% show in red. Only new revenue at a healthy margin counts toward goals.</li><li>One check-in rule for Operations deals: no estimate 7 days after handoff shows <b>No estimate yet · check in</b>; an estimate older than 7 days shows <b>Operations follow-up due</b>. Both land in <b>Needs attention</b> on the Deals page and get one heat bump; until then the deal stays quiet.</li><li>Follow-ups on a quote are calls (or visits) linked to the deal. The old Estimate follow-up type stays on past logs only.</li></ul>')
     + sec('Dashboard and reports', '<ul><li>Pick a range at the top: Today, This week, Month to date, This month, Last month or Custom dates. Everything on the page follows it.</li><li><b>Won</b> and <b>Quoted</b> bars compare you to your goal for that range.</li><li>Cards: Won and Lost by deal type, Close rate ($ won ÷ $ quoted over the trailing days you type), Touchpoints, <b>Aging estimates</b> (open quotes older than 7 days, tap to see them with the next step).</li><li><b>Save PDF</b> makes the report for the range you picked. Daily: Today. Friday review: This week. Monthly: Month to date or Last month.</li></ul>')
     + sec('Goals', '<ul><li>Dashboard → <b>Edit goals</b>. Pick a month and set Won $ and Quoted $ targets.</li><li>Targets spread across working days (Mon–Fri), so Today or This week shows that share.</li><li>Holiday or days off? Type a lower number for that week. Blank weeks use their normal share.</li></ul>')
     + sec('ServiceTitan notes', '<ul><li><b>Inbox → ServiceTitan notes</b> lists accounts with logs not yet in ServiceTitan (also the For ServiceTitan button on Actions).</li><li>Tap <b>Copy</b>, paste into the ServiceTitan project history, then tap <b>Logged</b>. Undo if you tapped it by mistake.</li></ul>')
@@ -3103,7 +3192,7 @@ const STATUSES = ['Protect','Reactivate','Watch','Cold'];
 const FREQ_LABEL = { 1:'Every run', 2:'Every 2nd run', 3:'Every 3rd run' };
 const RUN_RES = ['dropin','discussion','meeting','meetingheld','noanswer','estimatesent','won','lost'];
 const AC_RES = ['voicemail','noanswer','discussion','emailed','meeting','meetingheld','dropin','handedoff','estimatesent','won','lost'];
-const RES_SHORT = { voicemail:'Voicemail', noanswer:'No answer', dropin:'Dropped in', meeting:'Meeting set', discussion:'Discussion', emailed:'Emailed', estimatesent:'Estimate sent', meetingheld:'Meeting held', handedoff:'Handed to Ops', won:'Won', lost:'Lost' };
+const RES_SHORT = { voicemail:'Voicemail', noanswer:'No answer', dropin:'Dropped in', meeting:'Meeting set', discussion:'Discussion', emailed:'Emailed', estimatesent:'Estimate sent', meetingheld:'Meeting held', handedoff:'Handed to Operations', won:'Won', lost:'Lost' };
 const NTYPES = [['call','Call'],['email','Email'],['visit','Visit'],['paperwork','Paperwork'],['autodraft','AI email']];
 const isAIT = (f) => f && f.ntype === 'autodraft';
 const nDue = (f) => isAIT(f) ? '' : f.ndue;
@@ -3798,7 +3887,7 @@ document.addEventListener('click', async (e) => {
     if(a === 'deal-close'){ ui.deal = null; ui.dealForm = null; render(true); return; }
     if(a === 'ops-open'){ ui.opsRep = { owner:'all', edit:false, ownersText:null }; ui.deal = null; render(true); return; }
     if(a === 'ops-close'){ ui.opsRep = null; render(true); return; }
-    if(a === 'ops-copy'){ copyVal(opsText(ui.opsRep && ui.opsRep.owner), 'With Ops report'); return; }
+    if(a === 'ops-copy'){ copyVal(opsText(ui.opsRep && ui.opsRep.owner), 'Operations report'); return; }
     if(a === 'ops-pdf'){ const o = ui.opsRep && ui.opsRep.owner; await savePdf(() => buildOpsPdf(o), opsFileName(o)); return; }
     if(a === 'ops-owners-edit'){ ui.opsRep.edit = true; ui.opsRep.ownersText = opsOwners().join('\n'); render(true); return; }
     if(a === 'ops-owners-cancel'){ ui.opsRep.edit = false; ui.opsRep.ownersText = null; render(true); return; }

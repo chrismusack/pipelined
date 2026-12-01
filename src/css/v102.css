@@ -1,12 +1,11 @@
-/* ---- Version 10.2: Handed to Ops, With Ops report, lead source, BD numbers ---- */
+/* ---- Version 10.2: Handed to Operations, Operations report, lead source, BD numbers ---- */
 .board{grid-template-columns:repeat(6,minmax(180px,1fr))}
-.chip.stg.s-handoff{background:#4A2A10;color:#FFB066}
 .dsheet.wide{width:min(980px,100vw)}
 .oprow{flex-wrap:wrap;gap:8px;align-items:center}
 .oprow .fld{min-width:200px}
 .opstbl td{vertical-align:top}
 .opstbl td.desc{min-width:180px;max-width:320px;white-space:normal}
-.hoff .lbl{color:#FFB066}
+.hoff .lbl{color:var(--c-op1,#B39DFF)}
 .dfields .fld.miss .inp{border-color:#FFB066}
 .nxbox .sg3{grid-template-columns:repeat(5,minmax(0,1fr))}
 .bdnums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}

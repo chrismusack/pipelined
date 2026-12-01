@@ -70,7 +70,7 @@ function closeRate(n){
   const qv = q.reduce((s, r) => s + dval(r.d), 0), wv = dsum(w);
   return { f, t, qv, wv, qn:q.length, wn:w.length, pct:qv ? wv / qv * 100 : null };
 }
-// Business-development leading numbers: what the rep controls before Ops quotes anything.
+// Business-development leading numbers: what the rep controls before Operations quotes anything.
 const CONVO = { discussion:1, meeting:1, dropin:1 };
 function bdNums(f, t, logs){
   const newAccts = S.accounts.filter(a => (a.accountType || 'customer') === 'customer' && inR(String(a.createdAt || '').slice(0, 10), f, t));
@@ -103,17 +103,18 @@ function typeCard(title, arr, cls, key){
 }
 function bdHtml(D){
   const b = D.bd, n = (v, l, sub, hero) => '<div class="bn'+(hero ? ' bnhi' : '')+'"><b>'+v+'</b><span>'+l+'</span>'+(sub ? '<small>'+sub+'</small>' : '')+'</div>';
-  return '<section class="panel"><div class="ph"><h2>Business development '+iIcon('Leading numbers you control. Handoffs to Ops per week is the early warning: fewer handoffs now means fewer quotes in a few weeks.')+'</h2></div><div class="bdnums">'
-    + n(b.hand.length, 'Handoffs to Ops', (Math.round(b.perWeek * 10) / 10)+' per week', true)
+  return '<section class="panel"><div class="ph"><h2>Business development '+iIcon('Leading numbers you control. Handoffs to Operations per week is the early warning: fewer handoffs now means fewer quotes in a few weeks.')+'</h2></div><div class="bdnums">'
+    + n(b.hand.length, 'Handoffs to Operations', (Math.round(b.perWeek * 10) / 10)+' per week', true)
     + n(b.newAccts.length, 'New accounts', b.newDeals.length+' new deal'+(b.newDeals.length === 1 ? '' : 's'))
     + n(b.convos.length, 'Discovery conversations', 'Discussions, meetings set, drop-ins')
     + n(b.walked.length, 'Site visits walked', 'Logged as meeting / site visit held')+'</div></section>';
 }
 function opsCard(){
-  const rows = S.deals.filter(withOps), late = rows.filter(d => (opsDays(d) || 0) > OPS_DAYS), old = rows.reduce((m, d) => Math.max(m, opsDays(d) || 0), 0);
-  return '<section class="panel mcard opscard"><div class="ph"><h2>With Ops</h2><span class="mc-tot">'+money(dsum(rows))+'<small> · '+rows.length+' deal'+(rows.length === 1 ? '' : 's')+'</small></span></div>'
-    + (rows.length ? '<p class="mc-foot">Oldest '+old+' day'+(old === 1 ? '' : 's')+(late.length ? ' · <span class="bad">'+late.length+' over '+OPS_DAYS+' days</span>' : '')+'</p>' : '<p class="muted mc-foot">Nothing handed to Ops right now.</p>')
-    + '<div class="row"><button class="btn ghost sm" type="button" data-a="ops-open">Open With Ops report</button></div></section>';
+  const rows = S.deals.filter(withOps), late = rows.filter(d => opsClock(d).late);
+  const st = OPS_STAGES.map(k => { const r = rows.filter(d => d.stage === k); return '<div class="opsst s-'+k+'"><span class="dot"></span><span class="l">'+esc(OPS_STATUS[k])+'</span><b>'+r.length+'</b><span class="mono">'+moneyK(dsum(r))+'</span></div>'; }).join('');
+  return '<section class="panel mcard opscard"><div class="ph"><h2>Operations</h2><span class="mc-tot">'+money(dsum(rows))+'<small> · '+rows.length+' deal'+(rows.length === 1 ? '' : 's')+'</small></span></div>'
+    + (rows.length ? '<div class="opsstl">'+st+'</div>'+(late.length ? '<p class="mc-foot"><span class="bad">'+late.length+' need'+(late.length === 1 ? 's' : '')+' a check-in</span> (over '+OPS_DAYS+' days in status)</p>' : '') : '<p class="muted mc-foot">No open deals are with Operations right now.</p>')
+    + '<div class="row"><button class="btn ghost sm" type="button" data-a="ops-open">Open Operations report</button></div></section>';
 }
 function sourceCard(D){
   const q = bySource(D.est.map(r => r.d)), w = bySource(D.won), all = [...new Set(q.map(r => r.s).concat(w.map(r => r.s)))];

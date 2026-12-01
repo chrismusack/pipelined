@@ -1,0 +1,53 @@
+/* ---- Version 10.3: two phases on the Deals board (yours / Operations) and subtle status colors ----
+   Blue = your stages. Operations statuses: violet = waiting on estimate, teal = estimate sent, green = in follow-up.
+   Red/amber stay reserved for problems (late, missing). */
+:root{
+  --c-rep:#4DB8FF; --c-rep-s:rgba(0,153,255,.10);
+  --c-op1:#B39DFF; --c-op1-s:rgba(179,157,255,.12);
+  --c-op2:#3FD0C9; --c-op2-s:rgba(63,208,201,.11);
+  --c-op3:#8FD694; --c-op3-s:rgba(143,214,148,.11);
+}
+.chip.stg.s-handoff{background:var(--c-op1-s);color:var(--c-op1)}
+.chip.stg.s-estimate{background:var(--c-op2-s);color:var(--c-op2)}
+.chip.stg.s-negotiating{background:var(--c-op3-s);color:var(--c-op3)}
+/* Deals board: six columns fit a laptop screen; a label band over each phase, a colored top edge on each column */
+@media (min-width:901px){.board{grid-template-columns:repeat(6,minmax(170px,1fr))}}
+.board .bgrp{grid-row:1;display:flex;align-items:center;gap:8px;padding:0 4px 6px;border-bottom:2px solid var(--c-rep);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);min-width:0}
+.board .bgrp.g-rep{grid-column:1 / span 3}
+.board .bgrp.g-ops{grid-column:4 / span 3;color:var(--ink);border-bottom-color:var(--c-op1);border-image:linear-gradient(90deg,var(--c-op1),var(--c-op2),var(--c-op3)) 1}
+.board .bgrp span{font:600 12px var(--f-mono);color:var(--muted);letter-spacing:0;text-transform:none}
+.board .bgrp .info{margin-left:auto}
+.col.c-rep{border-top:2px solid var(--c-rep)}
+.col.s-handoff{border-top:2px solid var(--c-op1);background:linear-gradient(var(--c-op1-s),transparent 140px),var(--surface-2)}
+.col.s-estimate{border-top:2px solid var(--c-op2);background:linear-gradient(var(--c-op2-s),transparent 140px),var(--surface-2)}
+.col.s-negotiating{border-top:2px solid var(--c-op3);background:linear-gradient(var(--c-op3-s),transparent 140px),var(--surface-2)}
+.dcard.ops.s-handoff:not(.warn) .nx{color:var(--c-op1)}
+.dcard.ops.s-estimate:not(.warn) .nx{color:var(--c-op2)}
+.dcard.ops.s-negotiating:not(.warn) .nx{color:var(--c-op3)}
+/* Operations report */
+.opstbl .oflag{color:var(--warn);font-weight:600}
+.opsleg{display:flex;flex-wrap:wrap;gap:6px}
+.opstbl tr.grp td{padding:8px 12px;font-size:13px;border-bottom:1px solid var(--line)}
+.opstbl tr.grp.g-handoff td{background:var(--c-op1-s);color:var(--c-op1)}
+.opstbl tr.grp.g-estimate td{background:var(--c-op2-s);color:var(--c-op2)}
+.opstbl tr.grp.g-negotiating td{background:var(--c-op3-s);color:var(--c-op3)}
+.opstbl tr.grp td b{color:inherit}
+.opstbl tr.og-handoff td:first-child{box-shadow:inset 3px 0 0 var(--c-op1)}
+.opstbl tr.og-estimate td:first-child{box-shadow:inset 3px 0 0 var(--c-op2)}
+.opstbl tr.og-negotiating td:first-child{box-shadow:inset 3px 0 0 var(--c-op3)}
+/* Dashboard Operations card */
+.opsstl{display:grid;gap:6px}
+.opsst{display:grid;grid-template-columns:8px minmax(0,1fr) auto auto;gap:10px;align-items:center;font-size:13.5px}
+.opsst .dot{width:8px;height:8px;border-radius:50%}
+.opsst.s-handoff .dot{background:var(--c-op1)} .opsst.s-estimate .dot{background:var(--c-op2)} .opsst.s-negotiating .dot{background:var(--c-op3)}
+.opsst .mono{color:var(--muted);font-size:12.5px}
+@media (max-width:900px){
+  .board .bgrp,.board .bgrp.g-rep,.board .bgrp.g-ops{grid-column:auto;grid-row:auto;margin-top:6px}
+  .opstbl tr.grp td > div{text-align:left}
+  .tbl-wrap.stk tbody tr.grp{padding:6px 12px;margin-top:12px}
+  .tbl-wrap.stk tbody tr.grp td{background:transparent;padding:0}
+  .tbl-wrap.stk tbody tr.grp.g-handoff{background:var(--c-op1-s)} .tbl-wrap.stk tbody tr.grp.g-estimate{background:var(--c-op2-s)} .tbl-wrap.stk tbody tr.grp.g-negotiating{background:var(--c-op3-s)}
+  .opstbl tr.og-handoff,.opstbl tr.og-estimate,.opstbl tr.og-negotiating{border-left:3px solid transparent}
+  .opstbl tr.og-handoff{border-left-color:var(--c-op1)} .opstbl tr.og-estimate{border-left-color:var(--c-op2)} .opstbl tr.og-negotiating{border-left-color:var(--c-op3)}
+  .opstbl tr[class^="og-"] td:first-child{box-shadow:none}
+}

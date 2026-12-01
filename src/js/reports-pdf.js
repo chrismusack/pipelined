@@ -94,8 +94,8 @@ function buildDashPdf(){
     [D.cr.pct == null ? '-' : Math.round(D.cr.pct)+'%', 'Close rate · trailing '+ui.R.trail+' days ($)'], [wm == null ? '-' : Math.round(wm)+'%', 'Avg margin on won'], [String(D.accts), 'Accounts touched'], [String(D.logs.length), 'Total logs']]);
   const B = D.bd, ops = S.deals.filter(withOps);
   y = pdfH2(doc, y, 'Business development') + 6;
-  y = pdfKpis(doc, y, [[String(B.hand.length), 'Handoffs to Ops · '+(Math.round(B.perWeek * 10) / 10)+'/week'], [String(B.newAccts.length), 'New accounts · '+B.newDeals.length+' new deals'], [String(B.convos.length), 'Discovery conversations'], [String(B.walked.length), 'Site visits walked'],
-    [String(ops.length), 'With Ops now'], [money(dsum(ops)), 'Value with Ops'], [String(ops.filter(d => (opsDays(d) || 0) > OPS_DAYS).length), 'With Ops over '+OPS_DAYS+' days'], [String(ops.reduce((m, d) => Math.max(m, opsDays(d) || 0), 0)), 'Oldest days with Ops']]);
+  y = pdfKpis(doc, y, [[String(B.hand.length), 'Handoffs to Operations · '+(Math.round(B.perWeek * 10) / 10)+'/week'], [String(B.newAccts.length), 'New accounts · '+B.newDeals.length+' new deals'], [String(B.convos.length), 'Discovery conversations'], [String(B.walked.length), 'Site visits walked'],
+    [String(ops.length)+' · '+money(dsum(ops)), 'With Operations now'], [String(ops.filter(d => d.stage === 'handoff').length), 'Waiting on estimate'], [String(ops.filter(d => d.stage !== 'handoff').length), 'Estimate sent or in follow-up'], [String(ops.filter(d => opsClock(d).late).length), 'Need a check-in (over '+OPS_DAYS+' days)']]);
   const tRows = (arr) => typeRows(arr).map(r => [r.l, String(r.n), money(r.v)]).concat([[bold('Total'), bold(String(arr.length)), bold(money(dsum(arr)))]]);
   const numC = { 1:R_, 2:R_ };
   y = pdfPair(doc, y, ['Won by type', ['Type', 'Deals', 'Value'], tRows(D.won), numC], ['Lost by type', ['Type', 'Deals', 'Value'], tRows(D.lost), numC]);
