@@ -64,6 +64,21 @@ async function deleteAction(id){
   delete ui.form[x.id];
   toast(x.status === 'done' ? 'Log deleted' : 'Action deleted'); render(true);
 }
+// 10.3.1: delete an email draft the rep decides not to send. Its AI email action goes too when still open, so nothing waits in the Inbox; nothing is logged.
+function askDeleteDraft(did){
+  const d = S.drafts.find(z => z.id === did); if(!d) return;
+  const x = d.actionId ? S.actions.find(z => z.id === d.actionId && z.status === 'open') : null;
+  const who = (accOf(d.account) || {}).name || d.accountName || 'this account';
+  confirmDelete('Delete this email draft?', 'The draft to '+who+(d.subject ? ' (“'+d.subject+'”)' : '')+(x ? ' and its AI email action are' : ' is')+' removed permanently. Nothing is logged. It can’t be undone.', () => deleteDraft(did));
+}
+async function deleteDraft(did){
+  const d = S.drafts.find(z => z.id === did); if(!d) return;
+  const x = d.actionId ? S.actions.find(z => z.id === d.actionId && z.status === 'open') : null;
+  const ok = await w(async () => { await del('drafts', did); if(x) await del('actions', x.id); });
+  if(!ok){ render(true); return; }
+  if(x) delete ui.form[x.id];
+  toast('Draft deleted'); render(true);
+}
 function askDeleteAction(id){
   const x = S.actions.find(z => z.id === id); if(!x) return;
   const what = x.status === 'done' ? 'this log' : 'this action';

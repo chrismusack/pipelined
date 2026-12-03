@@ -1,5 +1,5 @@
 // ---------- HELP ----------
-const APP_VERSION = 'Version 10.3 · Dec 1, 2026';
+const APP_VERSION = 'Version 10.3.1 · Dec 3, 2026';
 const SETUP_PROMPT = 'Publish the attached HTML file as a new artifact for me. Give it these capabilities: db with rules [{path:"", read:"view", write:"owner"}], user, downloads: true, and sample. Don’t add any others, and don’t change the file.';
 const UPDATE_PROMPT = 'Update my existing Pipelined CRM artifact with the attached HTML file. Here is its link: [paste your CRM link]. Keep the same link, its data and its capabilities. Don’t change the file.';
 function helpHtml(){
@@ -23,6 +23,6 @@ function helpHtml(){
     + sec('Dashboard and reports', '<ul><li>Pick a range at the top: Today, This week, Month to date, This month, Last month or Custom dates. Everything on the page follows it.</li><li><b>Won</b> and <b>Quoted</b> bars compare you to your goal for that range.</li><li>Cards: Won and Lost by deal type, Close rate ($ won ÷ $ quoted over the trailing days you type), Touchpoints, <b>Aging estimates</b> (open quotes older than 7 days, tap to see them with the next step).</li><li><b>Save PDF</b> makes the report for the range you picked. Daily: Today. Friday review: This week. Monthly: Month to date or Last month.</li></ul>')
     + sec('Goals', '<ul><li>Dashboard → <b>Edit goals</b>. Pick a month and set Won $ and Quoted $ targets.</li><li>Targets spread across working days (Mon–Fri), so Today or This week shows that share.</li><li>Holiday or days off? Type a lower number for that week. Blank weeks use their normal share.</li></ul>')
     + sec('ServiceTitan notes', '<ul><li><b>Inbox → ServiceTitan notes</b> lists accounts with logs not yet in ServiceTitan (also the For ServiceTitan button on Actions).</li><li>Tap <b>Copy</b>, paste into the ServiceTitan project history, then tap <b>Logged</b>. Undo if you tapped it by mistake.</li></ul>')
-    + sec('Inbox and sharing', '<ul><li><b>Inbox → Emails to send</b>: AI email drafts. Copy into Outlook and send from there, then <b>Mark sent</b> (it logs the email).</li><li><b>Inbox → Items to review</b>: things Claude flagged from chat or email. Fix them and mark reviewed.</li><li>Anyone you share the CRM with as a Viewer sees a read-only version. Only you can change your data.</li></ul>')
+    + sec('Inbox and sharing', '<ul><li><b>Inbox → Emails to send</b>: AI email drafts. Copy into Outlook and send from there, then <b>Mark sent</b> (it logs the email). Changed your mind? <b>Delete draft</b> removes the draft and its AI email action; nothing is logged.</li><li><b>Inbox → Items to review</b>: things Claude flagged from chat or email. Fix them and mark reviewed.</li><li>Anyone you share the CRM with as a Viewer sees a read-only version. Only you can change your data.</li></ul>')
     + '</aside>';
 }

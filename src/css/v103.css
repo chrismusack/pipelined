@@ -51,3 +51,7 @@
   .opstbl tr.og-handoff{border-left-color:var(--c-op1)} .opstbl tr.og-estimate{border-left-color:var(--c-op2)} .opstbl tr.og-negotiating{border-left-color:var(--c-op3)}
   .opstbl tr[class^="og-"] td:first-child{box-shadow:none}
 }
+/* 10.3.1: Delete draft sits left, the send buttons right */
+.draft-acts{justify-content:flex-end}
+.draft-acts .grow{flex:1 1 auto}
+@media (max-width:900px){ .draft-acts .grow{display:none} }

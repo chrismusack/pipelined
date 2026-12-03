@@ -98,7 +98,7 @@ function actionCard(a, x, i, n){
 }
 function draftBtn(x){
   const d = draftFor(x);
-  if(d) return '<button class="btn ghost sm" type="button" data-go="drafts">'+ic('autodraft')+'Draft ready</button>';
+  if(d) return '<button class="btn quiet sm dangertext" type="button" data-a="del-draft" data-id="'+esc(d.id)+'">'+ic('trash')+'Delete draft</button><button class="btn ghost sm" type="button" data-go="drafts">'+ic('autodraft')+'Draft ready</button>';
   if(ui.drafting.has(x.id)) return '<span class="req-line"><span class="spin"></span>Drafting…</span>';
   return '<button class="btn ai sm" type="button" data-a="draft" data-id="'+esc(x.id)+'">'+ic('autodraft')+'Draft email</button>';
 }
@@ -112,7 +112,7 @@ function nextCardAI(a, x){
     + '<label class="fld req"><span>Email prompt <b>*</b></span><textarea class="inp" rows="3" data-xf="description" data-id="'+esc(x.id)+'" placeholder="What should this email say? For example: follow up on the 9/24 storm estimate and ask who handles preventive maintenance.">'+esc(x.description||'')+'</textarea></label>'
     + '<div class="foot"><span class="miss">Claude writes it from your prompt, the account history and the Knowledge Base. It lands in Drafts; marking it sent there logs it.</span><div class="row">'
     + '<button class="btn quiet sm dangertext" type="button" data-a="del-act" data-id="'+esc(x.id)+'">'+ic('trash')+'Delete action</button>'
-    + (d ? '<button class="btn ghost" type="button" data-go="drafts">Open draft</button><button class="btn ai" type="button" data-a="draft" data-id="'+esc(x.id)+'"'+(busy?' disabled':'')+'>'+ic('autodraft')+'Redraft</button>'
+    + (d ? '<button class="btn quiet dangertext" type="button" data-a="del-draft" data-id="'+esc(d.id)+'">'+ic('trash')+'Delete draft</button><button class="btn ghost" type="button" data-go="drafts">Open draft</button><button class="btn ai" type="button" data-a="draft" data-id="'+esc(x.id)+'"'+(busy?' disabled':'')+'>'+ic('autodraft')+'Redraft</button>'
          : '<button class="btn ai" type="button" data-a="draft" data-id="'+esc(x.id)+'"'+(busy?' disabled':'')+'>'+(busy ? '<span class="spin"></span>Drafting…' : ic('autodraft')+'Draft email')+'</button>')
     + '</div></div></div></section>';
 }

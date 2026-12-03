@@ -266,6 +266,7 @@ document.addEventListener('click', async (e) => {
     if(a === 'modal-ok'){ const fn = ui.modalFn; ui.modal = null; ui.modalFn = null; render(true); if(fn) await fn(); return; }
     if(a === 'del-acct'){ askDeleteAccounts([id]); return; }
     if(a === 'del-act'){ askDeleteAction(id); return; }
+    if(a === 'del-draft'){ askDeleteDraft(id); return; }
     if(a === 'del-bulk'){ askDeleteAccounts([...ui.sel]); return; }
     if(a === 'sel-clear'){ ui.sel.clear(); render(true); return; }
     if(a === 'sel-all'){ const on = ui.acctRows.length && ui.acctRows.every(z => ui.sel.has(z)); ui.acctRows.forEach(z => on ? ui.sel.delete(z) : ui.sel.add(z)); render(true); return; }

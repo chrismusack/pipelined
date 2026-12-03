@@ -14,7 +14,7 @@ function pDrafts(){
       + '<button class="btn ghost sm" type="button" data-open="'+esc(d.account)+'">Profile '+ic('chev')+'</button></div>'
       + '<div class="fld"><span>Subject</span><div class="row"><pre class="copybox" id="ds-'+i+'" style="flex:1;padding:8px 10px">'+esc(d.subject||'')+'</pre><button class="btn ghost sm" type="button" data-copy="ds-'+i+'">'+ic('copy')+'Copy subject</button></div></div>'
       + '<pre class="copybox" id="db-'+i+'">'+esc(d.body||'')+'</pre>'
-      + '<div class="row" style="justify-content:flex-end"><button class="btn ghost" type="button" data-copy="db-'+i+'">'+ic('copy')+'Copy email</button>'
+      + '<div class="row draft-acts"><button class="btn quiet dangertext" type="button" data-a="del-draft" data-id="'+esc(d.id)+'">'+ic('trash')+'Delete draft</button><span class="grow"></span><button class="btn ghost" type="button" data-copy="db-'+i+'">'+ic('copy')+'Copy email</button>'
       + (d.toEmail || a.email ? '<button class="btn ghost" type="button" data-copyval="'+esc(d.toEmail || a.email)+'" data-copylabel="Email address">'+ic('email')+'Copy address</button>' : '')
       + '<button class="btn '+(ui.armed==='sent:'+d.id?'armed':'')+'" type="button" data-a="sent" data-id="'+esc(d.id)+'">'+(ui.armed==='sent:'+d.id ? 'Tap again: I sent it' : ic('check')+'Mark sent')+'</button></div></section>';
   }).join('');

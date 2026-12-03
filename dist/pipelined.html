@@ -1150,6 +1150,10 @@ textarea.inp.sm{min-height:36px;resize:vertical;line-height:1.4}
   .opstbl tr.og-handoff{border-left-color:var(--c-op1)} .opstbl tr.og-estimate{border-left-color:var(--c-op2)} .opstbl tr.og-negotiating{border-left-color:var(--c-op3)}
   .opstbl tr[class^="og-"] td:first-child{box-shadow:none}
 }
+/* 10.3.1: Delete draft sits left, the send buttons right */
+.draft-acts{justify-content:flex-end}
+.draft-acts .grow{flex:1 1 auto}
+@media (max-width:900px){ .draft-acts .grow{display:none} }
 
 </style>
 
@@ -1380,7 +1384,7 @@ const LANE_TAG = { existing:'Existing customer', cold:'Old estimate call-back', 
 let RO = false;
 const canResearch = () => !RO && !!S.settings.researchTaskId;
 const RO_DIS = 'input[data-af],select[data-af],textarea[data-af],[data-xf],[data-df],[data-seg],[data-bind^="form."],[data-bind^="next."],[data-bind^="newLog."],[data-bind^="newAcct."],[data-bind^="dealForm."],[data-bind^="dealPrompt."],[data-bind^="goalDraft."],[data-bind^="deal."]';
-const RO_HIDE = ['use-run-x','ops-owners-edit','ops-owners-save','log','log-edit','complete','complete-now','save-next','skip-next','add-action','del-act','del-acct','del-bulk','deal-new','deal-create','deal-won','deal-lost','deal-lost-ok','deal-reopen','deal-del','deal-add-action','dp-save','newacct','newacct-save','newlog','newlog-any','newlog-any-go','newlog-save','reopen','refresh','draft','sent','acct-reviewed','log-reviewed','item-reviewed','editgoals','savegoals','logged','unlogged','ac-do','ac-edit','ac-save','ac-later','ac-loop','nn-save','new-save','stop-do','stop-save','stop-bump','stop-add','run-skip','run-unskip','run-opt','rt-new','rt-edit','rt-save','rt-del','sug-save','use-run','stop-mv'].map(k => '[data-a="'+k+'"]').join(',')+',[data-sel],[data-a="sel-all"]';
+const RO_HIDE = ['del-draft','use-run-x','ops-owners-edit','ops-owners-save','log','log-edit','complete','complete-now','save-next','skip-next','add-action','del-act','del-acct','del-bulk','deal-new','deal-create','deal-won','deal-lost','deal-lost-ok','deal-reopen','deal-del','deal-add-action','dp-save','newacct','newacct-save','newlog','newlog-any','newlog-any-go','newlog-save','reopen','refresh','draft','sent','acct-reviewed','log-reviewed','item-reviewed','editgoals','savegoals','logged','unlogged','ac-do','ac-edit','ac-save','ac-later','ac-loop','nn-save','new-save','stop-do','stop-save','stop-bump','stop-add','run-skip','run-unskip','run-opt','rt-new','rt-edit','rt-save','rt-del','sug-save','use-run','stop-mv'].map(k => '[data-a="'+k+'"]').join(',')+',[data-sel],[data-a="sel-all"]';
 function lockdown(root){ if(!root) return; root.querySelectorAll(RO_DIS).forEach(el => { el.disabled = true; }); root.querySelectorAll(RO_HIDE).forEach(el => { el.hidden = true; }); root.querySelectorAll('[draggable="true"]').forEach(el => { el.draggable = false; }); }
 const roBanner = () => RO ? '<div class="ro-banner" role="status">'+ic('accounts')+'<span>Read-only view'+(repName() ? ' of '+esc(repName())+'’s CRM' : '')+'. Numbers are live; only the owner can change them.</span></div>' : '';
 
@@ -2151,7 +2155,7 @@ function actionCard(a, x, i, n){
 }
 function draftBtn(x){
   const d = draftFor(x);
-  if(d) return '<button class="btn ghost sm" type="button" data-go="drafts">'+ic('autodraft')+'Draft ready</button>';
+  if(d) return '<button class="btn quiet sm dangertext" type="button" data-a="del-draft" data-id="'+esc(d.id)+'">'+ic('trash')+'Delete draft</button><button class="btn ghost sm" type="button" data-go="drafts">'+ic('autodraft')+'Draft ready</button>';
   if(ui.drafting.has(x.id)) return '<span class="req-line"><span class="spin"></span>Drafting…</span>';
   return '<button class="btn ai sm" type="button" data-a="draft" data-id="'+esc(x.id)+'">'+ic('autodraft')+'Draft email</button>';
 }
@@ -2165,7 +2169,7 @@ function nextCardAI(a, x){
     + '<label class="fld req"><span>Email prompt <b>*</b></span><textarea class="inp" rows="3" data-xf="description" data-id="'+esc(x.id)+'" placeholder="What should this email say? For example: follow up on the 9/24 storm estimate and ask who handles preventive maintenance.">'+esc(x.description||'')+'</textarea></label>'
     + '<div class="foot"><span class="miss">Claude writes it from your prompt, the account history and the Knowledge Base. It lands in Drafts; marking it sent there logs it.</span><div class="row">'
     + '<button class="btn quiet sm dangertext" type="button" data-a="del-act" data-id="'+esc(x.id)+'">'+ic('trash')+'Delete action</button>'
-    + (d ? '<button class="btn ghost" type="button" data-go="drafts">Open draft</button><button class="btn ai" type="button" data-a="draft" data-id="'+esc(x.id)+'"'+(busy?' disabled':'')+'>'+ic('autodraft')+'Redraft</button>'
+    + (d ? '<button class="btn quiet dangertext" type="button" data-a="del-draft" data-id="'+esc(d.id)+'">'+ic('trash')+'Delete draft</button><button class="btn ghost" type="button" data-go="drafts">Open draft</button><button class="btn ai" type="button" data-a="draft" data-id="'+esc(x.id)+'"'+(busy?' disabled':'')+'>'+ic('autodraft')+'Redraft</button>'
          : '<button class="btn ai" type="button" data-a="draft" data-id="'+esc(x.id)+'"'+(busy?' disabled':'')+'>'+(busy ? '<span class="spin"></span>Drafting…' : ic('autodraft')+'Draft email')+'</button>')
     + '</div></div></div></section>';
 }
@@ -2423,7 +2427,7 @@ function pDrafts(){
       + '<button class="btn ghost sm" type="button" data-open="'+esc(d.account)+'">Profile '+ic('chev')+'</button></div>'
       + '<div class="fld"><span>Subject</span><div class="row"><pre class="copybox" id="ds-'+i+'" style="flex:1;padding:8px 10px">'+esc(d.subject||'')+'</pre><button class="btn ghost sm" type="button" data-copy="ds-'+i+'">'+ic('copy')+'Copy subject</button></div></div>'
       + '<pre class="copybox" id="db-'+i+'">'+esc(d.body||'')+'</pre>'
-      + '<div class="row" style="justify-content:flex-end"><button class="btn ghost" type="button" data-copy="db-'+i+'">'+ic('copy')+'Copy email</button>'
+      + '<div class="row draft-acts"><button class="btn quiet dangertext" type="button" data-a="del-draft" data-id="'+esc(d.id)+'">'+ic('trash')+'Delete draft</button><span class="grow"></span><button class="btn ghost" type="button" data-copy="db-'+i+'">'+ic('copy')+'Copy email</button>'
       + (d.toEmail || a.email ? '<button class="btn ghost" type="button" data-copyval="'+esc(d.toEmail || a.email)+'" data-copylabel="Email address">'+ic('email')+'Copy address</button>' : '')
       + '<button class="btn '+(ui.armed==='sent:'+d.id?'armed':'')+'" type="button" data-a="sent" data-id="'+esc(d.id)+'">'+(ui.armed==='sent:'+d.id ? 'Tap again: I sent it' : ic('check')+'Mark sent')+'</button></div></section>';
   }).join('');
@@ -2943,7 +2947,7 @@ async function saveOpsOwners(){
 function opsFileName(owner){ return 'Operations report '+(owner && owner !== 'all' ? owner+' ' : '')+today()+'.pdf'; }
 
 // ---------- HELP ----------
-const APP_VERSION = 'Version 10.3 · Dec 1, 2026';
+const APP_VERSION = 'Version 10.3.1 · Dec 3, 2026';
 const SETUP_PROMPT = 'Publish the attached HTML file as a new artifact for me. Give it these capabilities: db with rules [{path:"", read:"view", write:"owner"}], user, downloads: true, and sample. Don’t add any others, and don’t change the file.';
 const UPDATE_PROMPT = 'Update my existing Pipelined CRM artifact with the attached HTML file. Here is its link: [paste your CRM link]. Keep the same link, its data and its capabilities. Don’t change the file.';
 function helpHtml(){
@@ -2967,7 +2971,7 @@ function helpHtml(){
     + sec('Dashboard and reports', '<ul><li>Pick a range at the top: Today, This week, Month to date, This month, Last month or Custom dates. Everything on the page follows it.</li><li><b>Won</b> and <b>Quoted</b> bars compare you to your goal for that range.</li><li>Cards: Won and Lost by deal type, Close rate ($ won ÷ $ quoted over the trailing days you type), Touchpoints, <b>Aging estimates</b> (open quotes older than 7 days, tap to see them with the next step).</li><li><b>Save PDF</b> makes the report for the range you picked. Daily: Today. Friday review: This week. Monthly: Month to date or Last month.</li></ul>')
     + sec('Goals', '<ul><li>Dashboard → <b>Edit goals</b>. Pick a month and set Won $ and Quoted $ targets.</li><li>Targets spread across working days (Mon–Fri), so Today or This week shows that share.</li><li>Holiday or days off? Type a lower number for that week. Blank weeks use their normal share.</li></ul>')
     + sec('ServiceTitan notes', '<ul><li><b>Inbox → ServiceTitan notes</b> lists accounts with logs not yet in ServiceTitan (also the For ServiceTitan button on Actions).</li><li>Tap <b>Copy</b>, paste into the ServiceTitan project history, then tap <b>Logged</b>. Undo if you tapped it by mistake.</li></ul>')
-    + sec('Inbox and sharing', '<ul><li><b>Inbox → Emails to send</b>: AI email drafts. Copy into Outlook and send from there, then <b>Mark sent</b> (it logs the email).</li><li><b>Inbox → Items to review</b>: things Claude flagged from chat or email. Fix them and mark reviewed.</li><li>Anyone you share the CRM with as a Viewer sees a read-only version. Only you can change your data.</li></ul>')
+    + sec('Inbox and sharing', '<ul><li><b>Inbox → Emails to send</b>: AI email drafts. Copy into Outlook and send from there, then <b>Mark sent</b> (it logs the email). Changed your mind? <b>Delete draft</b> removes the draft and its AI email action; nothing is logged.</li><li><b>Inbox → Items to review</b>: things Claude flagged from chat or email. Fix them and mark reviewed.</li><li>Anyone you share the CRM with as a Viewer sees a read-only version. Only you can change your data.</li></ul>')
     + '</aside>';
 }
 
@@ -3036,6 +3040,21 @@ async function deleteAction(id){
   if(!ok){ render(true); return; }
   delete ui.form[x.id];
   toast(x.status === 'done' ? 'Log deleted' : 'Action deleted'); render(true);
+}
+// 10.3.1: delete an email draft the rep decides not to send. Its AI email action goes too when still open, so nothing waits in the Inbox; nothing is logged.
+function askDeleteDraft(did){
+  const d = S.drafts.find(z => z.id === did); if(!d) return;
+  const x = d.actionId ? S.actions.find(z => z.id === d.actionId && z.status === 'open') : null;
+  const who = (accOf(d.account) || {}).name || d.accountName || 'this account';
+  confirmDelete('Delete this email draft?', 'The draft to '+who+(d.subject ? ' (“'+d.subject+'”)' : '')+(x ? ' and its AI email action are' : ' is')+' removed permanently. Nothing is logged. It can’t be undone.', () => deleteDraft(did));
+}
+async function deleteDraft(did){
+  const d = S.drafts.find(z => z.id === did); if(!d) return;
+  const x = d.actionId ? S.actions.find(z => z.id === d.actionId && z.status === 'open') : null;
+  const ok = await w(async () => { await del('drafts', did); if(x) await del('actions', x.id); });
+  if(!ok){ render(true); return; }
+  if(x) delete ui.form[x.id];
+  toast('Draft deleted'); render(true);
 }
 function askDeleteAction(id){
   const x = S.actions.find(z => z.id === id); if(!x) return;
@@ -3918,6 +3937,7 @@ document.addEventListener('click', async (e) => {
     if(a === 'modal-ok'){ const fn = ui.modalFn; ui.modal = null; ui.modalFn = null; render(true); if(fn) await fn(); return; }
     if(a === 'del-acct'){ askDeleteAccounts([id]); return; }
     if(a === 'del-act'){ askDeleteAction(id); return; }
+    if(a === 'del-draft'){ askDeleteDraft(id); return; }
     if(a === 'del-bulk'){ askDeleteAccounts([...ui.sel]); return; }
     if(a === 'sel-clear'){ ui.sel.clear(); render(true); return; }
     if(a === 'sel-all'){ const on = ui.acctRows.length && ui.acctRows.every(z => ui.sel.has(z)); ui.acctRows.forEach(z => on ? ui.sel.delete(z) : ui.sel.add(z)); render(true); return; }
